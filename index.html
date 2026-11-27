@@ -273,7 +273,7 @@
   }
 
   /* plant */
-  .plant{ position:absolute; left:46%; top:31%; width:6%; height:12.5%; z-index:3; }
+  .plant{ position:absolute; left:24.5%; top:31%; width:6%; height:12.5%; z-index:3; }
   .plant .pot{
     position:absolute; left:18%; bottom:0; width:64%; height:36%;
     background:linear-gradient(180deg,#c4744a,#9c5330);
@@ -366,6 +366,11 @@
   }
   .printer .bed{
     position:absolute; left:16%; bottom:12%; width:68%; height:9%; background:#868d99;
+  }
+  .printer .spool{
+    position:absolute; right:4%; top:-18%; width:26%; aspect-ratio:1;
+    background:#1f2229; border:2px solid #17140f; border-radius:50%;
+    box-shadow:inset 0 0 0 3px #565e6b;
   }
   .monitor{ position:absolute; right:6%; top:4%; width:35%; height:44%; z-index:2; }
   .monitor .screen{
@@ -670,8 +675,7 @@
     .snackbar{ left:74%; top:13%; width:24%; height:8%; }
     .snackbar .sign{ display:none; }
     .plant{ left:2%; top:27%; width:9%; height:7.5%; }
-    .rug{ left:8%; top:36%; width:84%; height:60%; }
-    .table{ left:16%; top:66%; width:68%; height:17%; }
+    .rug{ left:8%; top:36%; width:84%; height:60%; }    .table{ left:16%; top:66%; width:68%; height:17%; }
     .table .chair.c1,.table .chair.c2{ top:-18%; }
     .table .chair.c3,.table .chair.c4{ bottom:-18%; }
     #desk-left{ left:3%; top:45%; width:26%; height:15%; }
@@ -764,7 +768,7 @@
         <div class="desk" id="desk-left">
           <span class="desk-apron"></span>
           <span class="desk-top"></span>
-          <span class="printer"><i class="win"></i><i class="head"></i><i class="bed"></i></span>
+          <span class="printer"><i class="win"></i><i class="head"></i><i class="bed"></i><i class="spool"></i></span>
           <span class="monitor"><i class="screen"></i><i class="stand"></i></span>
           <span class="desk-plate">3D 작업실</span>
         </div>
