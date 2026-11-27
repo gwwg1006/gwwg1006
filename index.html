@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>피클 합동 비서실</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --panel-2: #273449;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --kiri: #ef4444;
+      --wonhui: #38bdf8;
+      --accent: #a78bfa;
+      --green: #22c55e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: rgba(30, 41, 59, 0.9);
+      backdrop-filter: blur(8px);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .conn-badge {
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(34, 197, 94, 0.15);
+      color: #86efac;
+      border: 1px solid rgba(34, 197, 94, 0.35);
+    }
+    main {
+      max-width: 1120px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 16px;
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 16px;
+      flex: 1;
+    }
+    @media (max-width: 860px) {
+      main { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .card-head {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      font-weight: 700;
+      font-size: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    /* Office Map */
+    .office-map {
+      position: relative;
+      height: 320px;
+      background:
+        radial-gradient(circle at 20% 25%, rgba(239, 68, 68, 0.08), transparent 45%),
+        radial-gradient(circle at 80% 25%, rgba(56, 189, 248, 0.08), transparent 45%),
+        linear-gradient(to right, rgba(148, 163, 184, 0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.06) 1px, transparent 1px),
+        #131c2e;
+      background-size: 100% 100%, 100% 100%, 28px 28px, 28px 28px, auto;
+      padding: 16px;
+      overflow: hidden;
+    }
+    .zone-label {
+      position: absolute;
+      font-size: 11px;
+      color: var(--muted);
+      background: rgba(15, 23, 42, 0.7);
+      padding: 3px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+    .desk {
+      position: absolute;
+      width: 120px;
+      height: 54px;
+      background: #3b2f2f;
+      border: 2px solid #6b4f4f;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      color: #e2e8f0;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35);
+    }
+    .meeting-table {
+      position: absolute;
+      left: 50%;
+      top: 56%;
+      transform: translate(-50%, -50%);
+      width: 150px;
+      height: 76px;
+      background: #1f2937;
+      border: 2px solid #475569;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .agent {
+      position: absolute;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: all 0.5s ease;
+      z-index: 2;
+    }
+    .speech {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 10px;
+      margin-bottom: 6px;
+      max-width: 150px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+    }
+    .sprite {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 22px;
+      color: #fff;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.4);
+      animation: bob 2.4s ease-in-out infinite;
+      border: 2px solid rgba(255, 255, 255, 0.25);
+    }
+    .sprite.kiri { background: var(--kiri); }
+    .sprite.wonhui { background: var(--wonhui); color: #082f49; }
+    .agent-name {
+      margin-top: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--muted);
+    }
+    .dot.online { background: var(--green); box-shadow: 0 0 8px var(--green); }
+    .dot.working { background: #f59e0b; box-shadow: 0 0 8px #f59e0b; }
+    @keyframes bob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+    /* Tasks */
+    .tasks-wrap { padding: 12px 16px; display: flex; flex-direction: column; gap: 8px; }
+    .task-form { display: flex; gap: 8px; }
+    .task-form input {
+      flex: 1;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+    }
+    .task-list { display: flex; flex-direction: column; gap: 6px; max-height: 200px; overflow-y: auto; }
+    .task-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--panel-2);
+      padding: 8px 10px;
+      border-radius: 10px;
+      font-size: 13px;
+    }
+    .task-item.done span { text-decoration: line-through; color: var(--muted); }
+    .task-left { display: flex; align-items: center; gap: 8px; cursor: pointer; flex: 1; }
+    /* Chat */
+    .chat-box {
+      flex: 1;
+      min-height: 340px;
+      max-height: 460px;
+      overflow-y: auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .msg {
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      max-width: 90%;
+      align-self: flex-start;
+    }
+    .msg.me { align-self: flex-end; background: #312e81; border-color: #4338ca; }
+    .msg.kiri { border-left: 3px solid var(--kiri); }
+    .msg.wonhui { border-left: 3px solid var(--wonhui); }
+    .msg-meta {
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 4px;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .msg-text { font-size: 13.5px; line-height: 1.45; white-space: pre-wrap; word-break: break-word; }
+    .chat-controls {
+      border-top: 1px solid var(--border);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: rgba(15, 23, 42, 0.4);
+    }
+    .chip-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-size: 12px;
+    }
+    select, button {
+      font-family: inherit;
+      cursor: pointer;
+    }
+    .chip-btn {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+    }
+    .chip-btn:hover { border-color: var(--accent); }
+    .send-row { display: flex; gap: 8px; }
+    .send-row input {
+      flex: 1;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 14px;
+    }
+    .primary-btn {
+      background: var(--accent);
+      color: #0f172a;
+      font-weight: 700;
+      border: none;
+      padding: 0 16px;
+      border-radius: 10px;
+      font-size: 13px;
+    }
+    .del-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🏢 피클 합동 비서실</h1>
+    <span class="conn-badge" id="connBadge">실시간 연결 중...</span>
+  </header>
+
+  <main>
+    <div style="display:flex;flex-direction:column;gap:16px;">
+      <section class="card">
+        <div class="card-head">
+          <span>오피스 맵</span>
+          <span style="font-size:12px;color:var(--muted);font-weight:400;">김크리(ㄱ) · 원희 비서</span>
+        </div>
+        <div class="office-map">
+          <div class="zone-label" style="left:16px;top:14px;">명규 님 데스크</div>
+          <div class="zone-label" style="right:16px;top:14px;">원희 님 데스크</div>
+          <div class="desk" style="left:28px;top:105px;">🖥️ 3D 작업실</div>
+          <div class="desk" style="right:28px;top:105px;">💻 워크스테이션</div>
+          <div class="meeting-table">🤝 합동 회의 테이블</div>
+
+          <div class="agent" id="agent-kiri" style="left:58px;top:38px;">
+            <div class="speech" id="speech-kiri">대기 중</div>
+            <div class="sprite kiri">ㄱ</div>
+            <div class="agent-name"><span class="dot online" id="dot-kiri"></span>김크리</div>
+          </div>
+
+          <div class="agent" id="agent-wonhui" style="right:58px;top:38px;">
+            <div class="speech" id="speech-wonhui">합류 대기 중</div>
+            <div class="sprite wonhui">ㅍ</div>
+            <div class="agent-name"><span class="dot" id="dot-wonhui"></span>원희 비서</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <span>공유 할 일 보드</span>
+          <span style="font-size:12px;color:var(--muted);font-weight:400;" id="taskCount">0건</span>
+        </div>
+        <div class="tasks-wrap">
+          <form class="task-form" id="taskForm">
+            <input id="taskInput" placeholder="공유 할 일 추가 (예: 회의 일정 조율)" required />
+            <button class="primary-btn" type="submit" style="padding:8px 14px;">추가</button>
+          </form>
+          <div class="task-list" id="taskList"></div>
+        </div>
+      </section>
+    </div>
+
+    <section class="card">
+      <div class="card-head">
+        <span>비서실 채팅창</span>
+        <span style="font-size:12px;color:var(--muted);font-weight:400;">@김크리 / @원희비서 호출</span>
+      </div>
+      <div class="chat-box" id="chatBox"></div>
+      <form class="chat-controls" id="chatForm">
+        <div class="chip-row">
+          <label for="senderSelect" style="color:var(--muted);">보내는 사람:</label>
+          <select id="senderSelect" style="background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:4px 8px;">
+            <option value="명규">명규</option>
+            <option value="원희">원희</option>
+          </select>
+          <button type="button" class="chip-btn" onclick="addMention('@김크리 ')">@김크리</button>
+          <button type="button" class="chip-btn" onclick="addMention('@원희비서 ')">@원희비서</button>
+        </div>
+        <div class="send-row">
+          <input id="msgInput" placeholder="@김크리 또는 @원희비서로 일을 시켜보세요" required />
+          <button class="primary-btn" type="submit">전송</button>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <script>
+    const DB_URL = "https://pickle-office-kr-default-rtdb.firebaseio.com/office";
+    const chatBox = document.getElementById("chatBox");
+    const taskList = document.getElementById("taskList");
+    const connBadge = document.getElementById("connBadge");
+    const msgInput = document.getElementById("msgInput");
+    const senderSelect = document.getElementById("senderSelect");
+
+    function addMention(tag) {
+      if (!msgInput.value.includes(tag.trim())) {
+        msgInput.value = tag + msgInput.value;
+      }
+      msgInput.focus();
+    }
+
+    function escapeHtml(str) {
+      return String(str || "").replace(/[&<>"']/g, s => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[s]));
+    }
+
+    function formatTime(ts) {
+      if (!ts) return "";
+      const d = new Date(ts);
+      return d.toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" });
+    }
+
+    function renderAgents(agents) {
+      if (!agents) return;
+      ["kiri", "wonhui"].forEach(id => {
+        const a = agents[id];
+        if (!a) return;
+        const speech = document.getElementById("speech-" + id);
+        const dot = document.getElementById("dot-" + id);
+        const el = document.getElementById("agent-" + id);
+        if (speech) speech.textContent = a.note || (a.status === "online" ? "온라인" : "대기 중");
+        if (dot) {
+          dot.className = "dot " + (a.status || "");
+        }
+        if (el && a.zone === "meeting") {
+          el.style.top = "140px";
+          el.style[id === "kiri" ? "left" : "right"] = "calc(50% - 95px)";
+        } else if (el) {
+          el.style.top = "38px";
+          el.style[id === "kiri" ? "left" : "right"] = "58px";
+        }
+      });
+    }
+
+    function renderMessages(messages) {
+      const list = Object.entries(messages || {})
+        .map(([id, m]) => ({ id, ...m }))
+        .sort((a, b) => (a.ts || 0) - (b.ts || 0));
+      chatBox.innerHTML = list.map(m => {
+        const isMe = m.sender === senderSelect.value;
+        const roleCls = m.role === "kiri" ? "kiri" : (m.role === "wonhui" ? "wonhui" : "");
+        return `
+          <div class="msg ${isMe ? "me" : ""} ${roleCls}">
+            <div class="msg-meta">
+              <strong>${escapeHtml(m.sender || "익명")}</strong>
+              <span>${formatTime(m.ts)}</span>
+            </div>
+            <div class="msg-text">${escapeHtml(m.text)}</div>
+          </div>
+        `;
+      }).join("") || '<div style="color:var(--muted);font-size:13px;text-align:center;margin-top:40px;">아직 대화가 없어요. @김크리 나 @원희비서 를 불러보세요!</div>';
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function renderTasks(tasks) {
+      const list = Object.entries(tasks || {})
+        .map(([id, t]) => ({ id, ...t }))
+        .sort((a, b) => (a.ts || 0) - (b.ts || 0));
+      document.getElementById("taskCount").textContent = `${list.filter(t => !t.done).length}건 남음`;
+      taskList.innerHTML = list.map(t => `
+        <div class="task-item ${t.done ? "done" : ""}">
+          <label class="task-left">
+            <input type="checkbox" ${t.done ? "checked" : ""} onchange="toggleTask('${t.id}', ${!t.done})" />
+            <span>${escapeHtml(t.title)}</span>
+          </label>
+          <button class="del-btn" onclick="deleteTask('${t.id}')">삭제</button>
+        </div>
+      `).join("") || '<div style="color:var(--muted);font-size:12px;">등록된 할 일이 없습니다.</div>';
+    }
+
+    async function loadAll() {
+      try {
+        const res = await fetch(`${DB_URL}.json`);
+        const data = await res.json();
+        connBadge.textContent = "실시간 연결됨";
+        renderAgents(data?.agents);
+        renderMessages(data?.messages);
+        renderTasks(data?.tasks);
+      } catch (e) {
+        connBadge.textContent = "연결 재시도 중";
+      }
+    }
+
+    // Real-time polling + initial load (works reliably across all browsers/proxies)
+    loadAll();
+    setInterval(loadAll, 3000);
+
+    document.getElementById("chatForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const text = msgInput.value.trim();
+      if (!text) return;
+      msgInput.value = "";
+      await fetch(`${DB_URL}/messages.json`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          sender: senderSelect.value,
+          role: "user",
+          text,
+          ts: Date.now()
+        })
+      });
+      loadAll();
+    });
+
+    document.getElementById("taskForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const input = document.getElementById("taskInput");
+      const title = input.value.trim();
+      if (!title) return;
+      input.value = "";
+      await fetch(`${DB_URL}/tasks.json`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          title,
+          done: false,
+          by: senderSelect.value,
+          ts: Date.now()
+        })
+      });
+      loadAll();
+    });
+
+    window.toggleTask = async (id, done) => {
+      await fetch(`${DB_URL}/tasks/${id}.json`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ done })
+      });
+      loadAll();
+    };
+
+    window.deleteTask = async (id) => {
+      await fetch(`${DB_URL}/tasks/${id}.json`, { method: "DELETE" });
+      loadAll();
+    };
+  </script>
+</body>
+</html>
