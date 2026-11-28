@@ -1997,9 +1997,16 @@
     const TAB_ID = "t" + Math.random().toString(36).slice(2, 7) + "-" + Date.now().toString(36);
     const LEASE_MS = 15000;              // 수거 담당(리더) 임차 유효 시간
     const TICK_MS = 3000;                // DB 따라가기 · 임차 확인 주기
-    const OFFLINE_MS_PER_PART = 20000;   // 닫혀 있던 동안 5대가 만드는 출력물 환산(보수적)
-    const OFFLINE_MAX_PARTS = 600;       // 한 번에 되살리는 최대 누적
+    /* 프린터 1대가 한 개를 뽑는 시간: 2~5시간, 기계마다 랜덤 */
+    const PRINT_DUR_MIN = 2 * 60 * 60 * 1000;    // 7,200,000ms = 2시간
+    const PRINT_DUR_MAX = 5 * 60 * 60 * 1000;    // 18,000,000ms = 5시간
+    /* 닫혀 있던 동안의 환산: 5대 합쳐 40~60분당 1개, 하루 30개 안팎 */
+    const OFFLINE_MS_PER_PART = 2400000;         // 40분 = 2,400,000ms
+    const OFFLINE_MS_PER_PART_JITTER = 1200000;  // 건당 0~20분 더 흔들기
+    const OFFLINE_PARTS_PER_DAY = 30;            // 하루 최대 누적
+    const OFFLINE_MAX_PARTS = 90;                // 한 번에 되살리는 최대 누적
     const OFFLINE_MAX_MS = 1000 * 60 * 60 * 24 * 30;
+    const SAVE_EVERY_MS = 60000;                 // 리더가 진행률을 DB에 남기는 주기
 
     const mq = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
     const calm = !!(mq && mq.matches);
@@ -2010,10 +2017,14 @@
       { l: 26, b: 74, r: -5 }, { l: 56, b: 75, r: 8 }, { l: 40, b: 86, r: -3 }
     ];
     const els = Array.from(farm.querySelectorAll(".p3c"));
+    function pickDuration() {
+      return PRINT_DUR_MIN + Math.random() * (PRINT_DUR_MAX - PRINT_DUR_MIN);
+    }
     const machines = els.map((el, i) => ({
       el,
       prog: 0,
-      dur: 13000 + Math.random() * 15000,
+      dur: pickDuration(),
+      startedAt: Date.now(),      // 이번 출력을 시작한 절대 시각(ms) — 새로고침해도 이어지게
       color: PARTS[i % PARTS.length],
       alt: i % 2 === 1,
       done: false,
@@ -2023,6 +2034,7 @@
     let count = 0;            // DB에 저장된 누적 출력물 수
     let slots = [];           // 통에 쌓인 최근 출력물 색상(최대 9칸)
     let lastStamp = 0;        // 마지막으로 확인한 DB 갱신 시각
+    let lastSaveAt = 0;       // 마지막으로 DB에 진행률을 쓴 시각
     let isLeader = false;     // 이 탭이 수거·가산을 맡았는지
     let accruedOnce = false;  // 닫혀 있던 동안의 누적을 이미 되살렸는지
     let dirty = false;        // 아직 DB에 못 쓴 변경이 있는지
@@ -2045,23 +2057,21 @@
       m.el.dataset.state = "done";
       m.el.classList.remove("taken");
     }
-    function setPrinting(m) {
+    function setPrinting(m, prog, dur, color) {
       m.done = false;
-      m.prog = 0;
       m.doneAt = 0;
-      m.color = PARTS[(Math.random() * PARTS.length) | 0];
+      m.dur = Number.isFinite(dur) && dur > 0 ? dur : pickDuration();
+      m.prog = Math.max(0, Math.min(0.999, Number(prog) || 0));
+      m.startedAt = Date.now() - m.prog * m.dur;   // 진행률에서 역산한 시작 시각
+      m.color = typeof color === "string" ? color : PARTS[(Math.random() * PARTS.length) | 0];
       paint(m);
-      m.el.style.setProperty("--fill", "0");
+      m.el.style.setProperty("--fill", m.prog.toFixed(3));
       m.el.dataset.state = "print";
       m.el.classList.remove("taken");
-      m.dur = 12000 + Math.random() * 16000;
     }
     function scatterPrinters() {
-      machines.forEach((m, i) => {
-        setPrinting(m);
-        m.prog = i === 0 ? 1 : 0.1 + Math.random() * 0.55;
-        m.el.style.setProperty("--fill", m.prog.toFixed(3));
-        if (m.prog >= 1) setDone(m);
+      machines.forEach(m => {
+        setPrinting(m, 0.04 + Math.random() * 0.7);
       });
     }
 
@@ -2107,12 +2117,14 @@
       if (!res.ok) throw new Error("farm read " + res.status);
       return (await res.json()) || {};
     }
-    async function writeFarm(fields) {
-      const res = await fetch(FARM_URL, {
+    async function writeFarm(fields, keepalive) {
+      const opts = {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(fields)
-      });
+      };
+      if (keepalive) opts.keepalive = true;
+      const res = await fetch(FARM_URL, opts);
       if (!res.ok) throw new Error("farm write " + res.status);
       return true;
     }
@@ -2141,19 +2153,58 @@
       if (Number.isFinite(st) && st > lastStamp) lastStamp = st;
     }
 
+    /* 저장된 진행률을 '절대 시각' 기준으로 되살려, 비운 사이에도 출력이 이어진다 */
     function restorePrinters(saved) {
       const list = asArray(saved);
       if (list.length !== machines.length) { scatterPrinters(); return; }
       machines.forEach((m, i) => {
         const s = list[i] || {};
+        let dur = Number(s.dur);
+        if (!Number.isFinite(dur) || dur < PRINT_DUR_MIN * 0.5 || dur > PRINT_DUR_MAX * 2) dur = pickDuration();
+        m.dur = dur;
         if (typeof s.color === "string") m.color = s.color;
-        const prog = Math.max(0, Math.min(1, Number(s.prog) || 0));
-        m.done = !!s.done || prog >= 1;
-        m.prog = m.done ? 1 : prog;
+        let st = Number(s.startedAt);
+        if (!Number.isFinite(st) || st <= 0) {
+          // 진행률만 저장된 옛 값: 그 진행률을 지금 시각에 맞춰 재해석
+          const p0 = Math.max(0, Math.min(1, Number(s.prog) || 0));
+          st = Date.now() - p0 * m.dur;
+        }
+        // 흘러간 시간만큼 위상을 전진(여러 바퀴 돌았으면 남은 위상에서 이어감)
+        const phase = ((Date.now() - st) % m.dur + m.dur) % m.dur;
+        m.done = false;
+        m.doneAt = 0;
+        m.prog = Math.min(0.999, phase / m.dur);
+        m.startedAt = Date.now() - m.prog * m.dur;
         paint(m);
         m.el.style.setProperty("--fill", m.prog.toFixed(3));
-        m.el.dataset.state = m.done ? "done" : "print";
-        m.doneAt = m.done ? Date.now() : 0;
+        m.el.dataset.state = "print";
+        m.el.classList.remove("taken");
+      });
+    }
+
+    /* 구경만 하는 탭: 리더가 저장한 진행률을 그대로 따라간다 */
+    function adoptPrinters(data) {
+      if (isLeader) return;
+      const list = asArray(data && data.printers);
+      if (list.length !== machines.length) return;
+      machines.forEach((m, i) => {
+        const s = list[i] || {};
+        const st = Number(s.startedAt);
+        const dur = Number(s.dur);
+        if (!Number.isFinite(st) || !Number.isFinite(dur)) return;
+        const changed = Math.abs(st - m.startedAt) > 2000 || Math.abs(dur - m.dur) > 2000 ||
+                        (typeof s.color === "string" && s.color !== m.color);
+        if (!changed) return;
+        m.dur = dur;
+        m.startedAt = st;
+        if (typeof s.color === "string") m.color = s.color;
+        paint(m);
+        if (s.done || Number(s.prog) >= 1) { setDone(m); return; }
+        m.done = false;
+        m.doneAt = 0;
+        m.prog = Math.max(0, Math.min(0.999, (Date.now() - st) / dur));
+        m.el.style.setProperty("--fill", m.prog.toFixed(3));
+        m.el.dataset.state = "print";
       });
     }
 
@@ -2207,7 +2258,11 @@
     function accrueOffline() {
       if (!lastStamp) return;
       const elapsed = Math.min(OFFLINE_MAX_MS, Math.max(0, Date.now() - lastStamp));
-      const gained = Math.min(OFFLINE_MAX_PARTS, Math.floor(elapsed / OFFLINE_MS_PER_PART));
+      if (elapsed < OFFLINE_MS_PER_PART) return;          // 40분이 안 됬으면 가산 없이 진행률만
+      const perPart = OFFLINE_MS_PER_PART + Math.random() * OFFLINE_MS_PER_PART_JITTER;
+      const days = elapsed / (1000 * 60 * 60 * 24);
+      const dayCap = Math.ceil(OFFLINE_PARTS_PER_DAY * Math.max(1, days));
+      const gained = Math.min(OFFLINE_MAX_PARTS, dayCap, Math.floor(elapsed / perPart));
       if (gained < 1) return;
       for (let i = 0; i < Math.min(gained, BIN_SLOTS.length); i++) {
         slots.push(PARTS[(Math.random() * PARTS.length) | 0]);
@@ -2221,7 +2276,7 @@
     }
 
     /* ── DB 저장(순차 · 마지막 상태가 남도록) ──────────────── */
-    async function saveFarm() {
+    async function saveFarm(keepalive) {
       if (!isLeader) return;
       dirty = true;
       if (saving) return;
@@ -2229,18 +2284,22 @@
       try {
         while (dirty && isLeader) {
           dirty = false;
+          const now = Date.now();
           await writeFarm({
             count: count,
             slots: slots.slice(-BIN_SLOTS.length),
             printers: machines.map(m => ({
               prog: m.done ? 1 : Number(m.prog.toFixed(3)),
               color: m.color,
-              done: !!m.done
+              done: !!m.done,
+              dur: Math.round(m.dur),
+              startedAt: Math.round(m.startedAt)
             })),
             lastUpdatedAt: { ".sv": "timestamp" },
             updatedBy: TAB_ID
-          });
-          lastStamp = Date.now();
+          }, keepalive);
+          lastStamp = now;
+          lastSaveAt = now;
         }
       } catch (e) {
         dirty = true; // 다음 주기에 다시 시도
@@ -2250,23 +2309,16 @@
     }
 
     /* ── 출력 진행 ─────────────────────────────────────────── */
-    let lastT = performance.now();
     setInterval(() => {
-      const now = performance.now();
-      const dt = Math.min(600, now - lastT);
-      lastT = now;
       if (calm) return;
+      const now = Date.now();
       machines.forEach(m => {
-        if (m.done) {
-          // 구경만 하는 탭은 리더를 기다리지 않고 스스로 다음 출력을 시작한다
-          if (!isLeader && Date.now() - (m.doneAt || 0) > 2600) setPrinting(m);
-          return;
-        }
-        m.prog = Math.min(1, m.prog + dt / m.dur);
+        if (m.done) return;
+        m.prog = Math.min(1, (now - m.startedAt) / m.dur);
         m.el.style.setProperty("--fill", m.prog.toFixed(3));
-        if (m.prog >= 1) setDone(m);
+        if (m.prog >= 1) setDone(m);     // 몇 시간에 한 번, 아주 가끔
       });
-    }, 160);
+    }, 200);
 
     /* ── 명규 수거 루프 (리더 탭만) ────────────────────────── */
     const cur = { x: 13.4, y: 57 };
@@ -2340,11 +2392,13 @@
       if (isLeader) {
         if (tickN % 2 === 0) await renewLease();
         if (dirty && !saving) await saveFarm();
+        else if (!saving && Date.now() - lastSaveAt > SAVE_EVERY_MS) await saveFarm();
         return;
       }
       try {
         const data = await readFarm();
         adoptCount(data);
+        adoptPrinters(data);
         if (!leaseAlive(data.leader)) {
           await claimLeader(data);
         } else if (!busy) {
@@ -2368,9 +2422,7 @@
       try { data = await readFarm(); } catch (e) { /* 오프라인이면 0부터 */ }
 
       adoptCount(data);                                  // 누적 개수 · 통 색상 이어받기
-      const elapsed = Math.max(0, Date.now() - (Number(data.lastUpdatedAt) || 0));
-      if (elapsed > 120000) scatterPrinters();            // 오래 비웠으면 프린터는 새로 흩뿌린다
-      else restorePrinters(data.printers);                // 프린터 진행률 · 상태 이어받기
+      restorePrinters(data.printers);                     // 프린터 진행률 · 상태 이어받기
       renderCount();
       renderStack();
 
@@ -2397,6 +2449,12 @@
         say("출력물 수거 대기");
       }
       setInterval(tick, TICK_MS);
+
+      // 탭을 닫거나 창을 내릴 때 진행률을 남겨 둔다
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "hidden" && isLeader) saveFarm(true);
+      });
+      window.addEventListener("pagehide", () => { if (isLeader) saveFarm(true); });
     }
 
     boot();
