@@ -1152,7 +1152,7 @@
   /* 좌측 뒤편을 프린트팜 자리로 비운다 */
   .window{ left:1.6%; top:2%; width:12.4%; height:11.2%; }
   .poster{ left:15.6%; top:2.6%; width:8.2%; height:10.4%; }
-  .plant{ left:35.2%; top:29.6%; }
+  .plant{ left:.6%; top:41.4%; }
 
   /* ── 프린트팜 카운터 ──────────────────────────────────────── */
   .printfarm{ position:absolute; left:1.2%; top:14.8%; width:31.6%; height:26%; z-index:3; }
@@ -1250,25 +1250,25 @@
   @keyframes ledPulse{ 0%,100%{ opacity:1; } 50%{ opacity:.35; } }
 
   /* ── 출력물 통 ────────────────────────────────────────────── */
-  .part-bin{ position:absolute; left:3.2%; top:44.6%; width:8.6%; height:12.4%; z-index:5; }
-  .part-bin .bin-stack{ position:absolute; left:4%; right:4%; bottom:26%; height:66%; z-index:2; }
+  .part-bin{ position:absolute; left:33.4%; top:41.8%; width:7.8%; height:12.8%; z-index:5; }
+  .part-bin .bin-stack{ position:absolute; left:2%; right:2%; bottom:12%; height:86%; z-index:1; }
   .part-bin .bin-part{
-    position:absolute; width:23%; height:26%;
-    background:var(--pc,#ffb52e); border:1px solid rgba(0,0,0,.45);
-    box-shadow:inset 2px 0 0 rgba(255,255,255,.3);
+    position:absolute; width:24%; height:20%; border-radius:1px;
+    background:var(--pc,#ffb52e); border:1px solid rgba(0,0,0,.4);
+    box-shadow:inset 2px 0 0 rgba(255,255,255,.32);
   }
   .part-bin .bin-body{
-    position:absolute; left:0; right:0; bottom:0; height:74%; z-index:1;
-    background:linear-gradient(180deg,#5fa2da 0%,#3474ad 58%,#22527f 100%);
-    border:2px solid #14303f; border-radius:3px 3px 7px 7px;
-    clip-path:polygon(3% 0,97% 0,100% 100%,0 100%);
-    box-shadow:inset 0 3px 0 rgba(255,255,255,.3), 0 3px 0 rgba(0,0,0,.28);
+    position:absolute; left:0; right:0; bottom:0; height:70%; z-index:2;
+    background:linear-gradient(180deg, rgba(128,186,228,.5) 0%, rgba(74,142,196,.7) 42%, rgba(32,78,122,.86) 100%);
+    border:2px solid #14303f; border-radius:3px 3px 8px 8px;
+    clip-path:polygon(4% 0,96% 0,100% 100%,0 100%);
+    box-shadow:inset 0 3px 0 rgba(255,255,255,.4), 0 3px 0 rgba(0,0,0,.28);
   }
   .part-bin .bin-rim{
-    position:absolute; left:-3%; right:-3%; top:20%; height:14%; z-index:3;
-    background:linear-gradient(180deg,#96cbf4,#5fa2da);
-    border:2px solid #14303f; border-radius:3px;
-    box-shadow:0 1px 0 rgba(0,0,0,.2);
+    position:absolute; left:-4%; right:-4%; bottom:60%; height:12%; z-index:3;
+    background:linear-gradient(180deg,#a9d6f7,#6aa9dc);
+    border:2px solid #14303f; border-radius:4px;
+    box-shadow:0 1px 0 rgba(0,0,0,.2), inset 0 2px 0 rgba(255,255,255,.5);
   }
   .part-bin .bin-plate{
     position:absolute; left:50%; bottom:9%; transform:translateX(-50%); z-index:4;
@@ -1332,7 +1332,7 @@
 
     .printfarm{ left:1%; top:15.6%; width:98%; height:17%; }
     .p3c{ bottom:22%; }
-    .part-bin{ left:4%; top:36.5%; width:15.5%; height:9.5%; }
+    .part-bin{ left:33.4%; top:36.5%; width:15.5%; height:9.5%; }
     .part-bin .bin-plate{ font-size:6px; }
     #agent-myeonggyu{ left:14%; top:50%; }
     .agent.my .sprite{ width:clamp(28px,8.6cqw,40px); }
@@ -2065,8 +2065,8 @@
       const p = document.createElement("span");
       p.className = "bin-part";
       p.style.setProperty("--pc", color);
-      p.style.left = (4 + Math.random() * 56).toFixed(1) + "%";
-      p.style.bottom = (18 + Math.random() * 44).toFixed(1) + "%";
+      p.style.left = (3 + Math.random() * 58).toFixed(1) + "%";
+      p.style.bottom = (24 + Math.random() * 62).toFixed(1) + "%";
       p.style.transform = "rotate(" + (Math.random() * 40 - 20).toFixed(0) + "deg)";
       stack.appendChild(p);
       const kids = stack.querySelectorAll(".bin-part");
