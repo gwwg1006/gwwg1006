@@ -1116,8 +1116,12 @@
     .pass-btn{ width:100%; font-size:13px; padding:9px 12px; }
     .pass-toast{ white-space:normal; width:max-content; max-width:88vw; text-align:center; }
 
-    .neon-pass{ display:none; }
-    .bunting{ left:29%; top:.4%; height:4.6%; }
+    /* 모바일에서 채팅·할 일 카드를 화면 안에 가두어 페이지가 끝없이 길어지지 않게 */
+    .tasks-card{ height:min(52vh,400px); }
+    .chat-card{ height:min(74vh,580px); }
+    .chat-card .chat-box{ min-height:0; }
+
+    .neon-pass{ display:none; }    .bunting{ left:29%; top:.4%; height:4.6%; }
     .bunting .flag:nth-child(n+7){ display:none; }
     .law-banner{ left:25%; width:50%; top:17.5%; height:6.4%; font-size:7.6px; }
     .law-banner .full{ display:none; }
