@@ -3,8 +3,13 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-<title>피클 합동 비서실</title>
-<meta name="theme-color" content="#2f1d12" />
+<title>👑 킹갓제너럴 로스쿨 합격 기원 회의실 · 피클 합동 비서실</title>
+<meta name="theme-color" content="#2a0d3f" />
+<meta name="description" content="원희 님의 로스쿨 합격을 기원하는 피클 합동 비서실 — 실시간 채팅과 공유 할 일 보드" />
+<link rel="icon" type="image/png" href="assets/favicon-96.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&display=swap" rel="stylesheet" />
 <style>
   /* ── pixel font ───────────────────────────────────────────── */
   @font-face{
@@ -696,14 +701,422 @@
   @media (prefers-reduced-motion:reduce){
     .sprite, .sprite .eye, .brand-mark i{ animation:none; }
   }
+
+  /* ══════════════════════════════════════════════════════════════
+     👑 킹갓제너럴 로스쿨 합격 기원 테마 (2026-11-28)
+     기존 픽셀 오피스의 구조와 기능은 그대로 두고 분위기만 입힌다.
+     ══════════════════════════════════════════════════════════════ */
+  :root{
+    --gold:#ffd76a;
+    --gold-hi:#fff6c9;
+    --gold-line:#f0b93a;
+    --plum:#2a0d3f;
+    --plum-deep:#150525;
+    --violet:#a75bff;
+    --magenta:#ff5fd2;
+    --font-display:'Black Han Sans','Galmuri11','Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+  }
+
+  /* ── 금빛 그라데이션 글자 ─────────────────────────────────── */
+  .gold-grad{
+    background:linear-gradient(180deg,#fffbe0 0%,#ffe382 32%,#ffb52e 60%,#ffe98f 82%,#fff8d0 100%);
+    -webkit-background-clip:text; background-clip:text;
+    color:transparent; -webkit-text-fill-color:transparent;
+    -webkit-box-decoration-break:clone; box-decoration-break:clone;
+  }
+
+  /* ── 밤하늘 + 무지개 레이저 배경 ─────────────────────────── */
+  body{
+    background-color:#12061f;
+    background-image:
+      radial-gradient(ellipse at 50% -6%, rgba(167,91,255,.40), transparent 58%),
+      radial-gradient(ellipse at 6% 106%, rgba(255,186,60,.20), transparent 46%),
+      radial-gradient(ellipse at 97% 102%, rgba(255,95,210,.18), transparent 44%),
+      linear-gradient(180deg,#1c0832 0%,#12061f 42%,#0c0417 100%);
+    background-attachment:fixed;
+  }
+  body::before{
+    content:''; position:fixed; inset:0; z-index:0; pointer-events:none;
+    background:url('assets/rays.webp') center/cover no-repeat;
+    opacity:.14; mix-blend-mode:screen;
+  }
+  body::after{
+    content:''; position:fixed; inset:0; z-index:0; pointer-events:none;
+    background:
+      radial-gradient(circle at 12% 18%, rgba(255,255,255,.9) 0 1px, transparent 1.7px),
+      radial-gradient(circle at 78% 32%, rgba(255,240,180,.9) 0 1px, transparent 1.7px),
+      radial-gradient(circle at 34% 76%, rgba(210,180,255,.85) 0 1px, transparent 1.7px),
+      radial-gradient(circle at 88% 82%, rgba(255,255,255,.75) 0 1px, transparent 1.7px),
+      radial-gradient(circle at 56% 12%, rgba(255,220,140,.8) 0 1px, transparent 1.7px);
+    background-size:260px 260px,320px 320px,280px 280px,300px 300px,240px 240px;
+    opacity:.65;
+    animation:starDrift 30s linear infinite;
+  }
+  @keyframes starDrift{
+    from{ background-position:0 0,0 0,0 0,0 0,0 0; }
+    to{ background-position:260px 520px,-320px 320px,280px -280px,300px 300px,-240px 240px; }
+  }
+  header.topbar, .layout{ position:relative; z-index:1; }
+
+  /* ── 상단바 ──────────────────────────────────────────────── */
+  .topbar{
+    padding:8px 18px;
+    background:
+      linear-gradient(180deg, rgba(150,60,220,.30), rgba(12,3,22,.92)),
+      linear-gradient(180deg,#3a0f5c,#1d0733);
+    border-bottom:3px solid var(--gold-line);
+    box-shadow:0 0 0 3px rgba(8,2,16,.9), 0 8px 20px rgba(0,0,0,.55), 0 0 24px rgba(255,186,60,.24);
+  }
+  .brand h1{
+    display:flex; flex-wrap:wrap; align-items:center; gap:.16em .3em;
+    font-family:var(--font-display); font-weight:400; white-space:normal; line-height:1.18;
+    font-size:clamp(15px,1.7vw,21px); letter-spacing:.01em;
+    filter:drop-shadow(0 2px 0 #4d1c00) drop-shadow(0 0 12px rgba(255,186,60,.55));
+  }
+  .brand h1 .emj{ -webkit-text-fill-color:initial; color:#ffd76a; font-size:.88em; line-height:1; }
+  .brand-sub{ color:#e0cdff; border-left-color:rgba(255,215,120,.4); }
+  .conn{
+    background:rgba(16,4,28,.6); border-color:rgba(255,215,120,.45); color:#ffe9c7;
+    box-shadow:0 0 12px rgba(160,90,255,.35), inset 0 0 10px rgba(160,90,255,.2);
+  }
+  .conn[data-state="ok"]{ border-color:rgba(255,215,120,.65); }
+
+  /* ── 합격 기원 히어로 배너 ───────────────────────────────── */
+  .hero{
+    position:relative; overflow:hidden; flex:0 0 auto;
+    display:grid; grid-template-columns:100px minmax(0,1fr) auto 100px;
+    align-items:center; gap:12px;
+    padding:10px 18px 12px; border-radius:12px;
+    border:3px solid var(--gold-line);
+    background:
+      radial-gradient(ellipse at 50% 132%, rgba(255,180,40,.40), transparent 62%),
+      radial-gradient(circle at 14% -30%, rgba(167,91,255,.50), transparent 60%),
+      radial-gradient(circle at 88% 120%, rgba(255,95,210,.30), transparent 58%),
+      linear-gradient(180deg,#300a53 0%,#1b0630 62%,#11031e 100%);
+    box-shadow:0 0 0 3px #20082f, 0 0 26px rgba(255,186,60,.32), 0 10px 26px rgba(0,0,0,.45), inset 0 0 0 2px rgba(255,215,120,.18);
+  }
+  .hero::before{
+    content:''; position:absolute; left:50%; top:50%; z-index:0;
+    width:min(54%,470px); height:250%;
+    background:url('assets/crown.webp') center/contain no-repeat;
+    transform:translate(-50%,-50%); opacity:.20; mix-blend-mode:screen; pointer-events:none;
+  }
+  .hero::after{
+    content:''; position:absolute; inset:0; z-index:2; pointer-events:none;
+    background:linear-gradient(112deg, transparent 34%, rgba(255,238,180,.20) 48%, transparent 60%);
+    transform:translateX(-130%); mix-blend-mode:screen;
+    animation:sweep 7.5s ease-in-out infinite;
+  }
+  @keyframes sweep{ 0%,64%{ transform:translateX(-130%); } 82%,100%{ transform:translateX(130%); } }
+  .statue{ position:relative; z-index:1; height:100%; min-height:92px; overflow:hidden; }
+  .statue img{
+    position:absolute; left:50%; bottom:-38%; width:150%; max-width:none;
+    transform:translateX(-50%); opacity:.8; mix-blend-mode:screen;
+    -webkit-mask-image:linear-gradient(180deg,#000 62%,transparent 100%);
+    mask-image:linear-gradient(180deg,#000 62%,transparent 100%);
+  }
+  .statue.right img{ transform:translateX(-50%) scaleX(-1); }
+  .hero-main{ position:relative; z-index:1; min-width:0; text-align:center; }
+  .hero-kicker{
+    margin:0 0 3px; display:flex; align-items:center; justify-content:center; gap:7px;
+    font-family:var(--font-pixel); font-size:clamp(10px,1.02vw,12px); letter-spacing:.1em;
+    color:#ffe6a3; text-shadow:0 0 10px rgba(255,190,60,.7), 0 1px 0 rgba(0,0,0,.6);
+  }
+  .hero-seal{
+    width:clamp(18px,1.9vw,24px); height:auto; mix-blend-mode:screen;
+    filter:drop-shadow(0 0 6px rgba(255,200,80,.8));
+  }
+  .hero-title{
+    margin:0; display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:.12em .3em;
+    font-family:var(--font-display); font-weight:400; line-height:1.2;
+    font-size:clamp(16px,2.25vw,26px); letter-spacing:.01em;
+    filter:drop-shadow(0 3px 0 rgba(58,10,0,.9)) drop-shadow(0 0 16px rgba(255,170,40,.55)) drop-shadow(0 0 30px rgba(167,91,255,.45));
+  }
+  .hero-title .emj{ -webkit-text-fill-color:initial; font-size:.9em; }
+  .hero-sub{
+    margin:4px 0 0; font-family:var(--font-pixel); font-weight:700;
+    font-size:clamp(12px,1.35vw,15.5px); letter-spacing:.04em; color:#ffd7f4;
+    text-shadow:0 0 10px rgba(255,95,210,.85), 0 0 22px rgba(255,95,210,.45), 0 2px 0 rgba(40,0,30,.9);
+  }
+  .hero-sub .emj{ -webkit-text-fill-color:initial; }
+  .cheer-ticker{
+    margin:3px 0 0; font-family:var(--font-pixel); font-size:clamp(9.5px,.92vw,11px);
+    color:#d9c6ff; letter-spacing:.02em;
+    text-shadow:0 0 8px rgba(167,91,255,.7);
+    transition:opacity .35s ease;
+  }
+  .cheer-ticker.fade{ opacity:0; }
+  .hero-actions{ position:relative; z-index:3; display:flex; flex-direction:column; gap:8px; }
+  .pass-btn{
+    font-family:var(--font-display); font-weight:400;
+    font-size:clamp(12px,1.15vw,14px); letter-spacing:.01em; color:#3a1200;
+    background:linear-gradient(180deg,#fff6c9 0%,#ffd24a 48%,#ffa800 100%);
+    border:2.5px solid #4a1c00; border-radius:8px; padding:10px 16px; cursor:pointer;
+    white-space:nowrap;
+    box-shadow:0 4px 0 #8a4a00, 0 0 18px rgba(255,190,60,.6), inset 0 2px 0 rgba(255,255,255,.55);
+    animation:btnPulse 2.8s ease-in-out infinite;
+  }
+  .pass-btn:hover{ filter:brightness(1.06); }
+  .pass-btn:active{ transform:translateY(3px); box-shadow:0 1px 0 #8a4a00, 0 0 12px rgba(255,190,60,.5); }
+  @keyframes btnPulse{
+    0%,100%{ box-shadow:0 4px 0 #8a4a00, 0 0 14px rgba(255,190,60,.45), inset 0 2px 0 rgba(255,255,255,.55); }
+    50%{ box-shadow:0 4px 0 #8a4a00, 0 0 26px rgba(255,190,60,.95), inset 0 2px 0 rgba(255,255,255,.55); }
+  }
+
+  /* ── 카드 프레임(왕실 느낌) ──────────────────────────────── */
+  .card{
+    border-color:#3a1030;
+    box-shadow:0 0 0 3px rgba(255,232,190,.9), 0 0 22px rgba(120,40,190,.35), 6px 6px 0 rgba(0,0,0,.5);
+  }
+  .office-card{
+    border-color:var(--gold-line);
+    box-shadow:0 0 0 3px #2a0d3f, 0 0 0 5px rgba(240,185,58,.4), 0 0 30px rgba(255,186,60,.45), 6px 6px 0 rgba(0,0,0,.5);
+  }
+  .card-head{
+    background:linear-gradient(180deg,#4d1279,#2a0d3f);
+    border-bottom:3px solid var(--gold-line);
+    box-shadow:inset 0 -2px 0 rgba(255,215,120,.25), 0 2px 8px rgba(0,0,0,.25);
+  }
+  .card-head h2{ color:#fff3d0; }
+  .card-head .px{ background:var(--gold); box-shadow:0 0 7px rgba(255,215,106,.95); }
+  .card-sub{ color:#dcc8ff; }
+
+  /* ── 오피스 맵: 금빛 액자 + 축제 레이어 ──────────────────── */
+  .office-map::after{
+    content:''; position:absolute; inset:0; z-index:9; pointer-events:none;
+    box-shadow:inset 0 0 0 3px rgba(240,185,58,.9), inset 0 0 26px rgba(255,186,60,.22);
+  }
+  .celebration-rays{
+    position:absolute; inset:0; z-index:1; pointer-events:none;
+    background:
+      conic-gradient(from 200deg at 13% 18%, rgba(255,70,90,.20), transparent 12deg 26deg, rgba(255,180,40,.18) 30deg 36deg, transparent 44deg 60deg, rgba(90,210,255,.16) 64deg 68deg, transparent 74deg),
+      conic-gradient(from 200deg at 13% 18%, transparent 0 68deg, rgba(255,95,210,.12) 72deg 78deg, transparent 84deg);
+    mix-blend-mode:screen; opacity:.9;
+  }
+
+  /* 천장 페넌트 */
+  .bunting{ position:absolute; left:26%; right:1.4%; top:.5%; height:5.6%; z-index:5; pointer-events:none; }
+  .bunting .string{
+    position:absolute; inset:0 0 auto 0; height:1px;
+    border-top:2px solid rgba(255,228,160,.85);
+    box-shadow:0 0 6px rgba(255,200,80,.75);
+    transform:rotate(-.45deg); transform-origin:left center;
+  }
+  .bunting .flag{ position:absolute; top:1px; width:2.35%; height:66%; clip-path:polygon(0 0,100% 0,50% 100%); filter:drop-shadow(1px 1px 0 rgba(0,0,0,.25)); }
+  .bunting .f1{ left:1%;  background:linear-gradient(180deg,#ffe98f,#ffb52e); }
+  .bunting .f2{ left:10%; background:linear-gradient(180deg,#d9a6ff,#7b2ff7); }
+  .bunting .f3{ left:19%; background:linear-gradient(180deg,#ff9ee4,#ff3fae); }
+  .bunting .f4{ left:28%; background:linear-gradient(180deg,#a8ecff,#25b6e8); }
+  .bunting .f5{ left:37%; background:linear-gradient(180deg,#ffe98f,#ffb52e); }
+  .bunting .f6{ left:46%; background:linear-gradient(180deg,#d9a6ff,#7b2ff7); }
+  .bunting .f7{ left:55%; background:linear-gradient(180deg,#ff9ee4,#ff3fae); }
+  .bunting .f8{ left:64%; background:linear-gradient(180deg,#a8ecff,#25b6e8); }
+  .bunting .f9{ left:73%; background:linear-gradient(180deg,#ffe98f,#ffb52e); }
+  .bunting .f10{ left:82%; background:linear-gradient(180deg,#d9a6ff,#7b2ff7); }
+  .bunting .f11{ left:91%; background:linear-gradient(180deg,#ff9ee4,#ff3fae); }
+
+  /* 벽면 네온 PASS 사인 */
+  .neon-pass{
+    position:absolute; left:80.5%; top:2.2%; width:17%; z-index:5; pointer-events:none;
+    text-align:center; font-family:var(--font-pixel); font-weight:700;
+    font-size:clamp(11px,1.55cqw,17px); letter-spacing:.16em; color:#fff;
+    padding:2px 4px 3px; border-radius:5px;
+    border:2px solid rgba(206,150,255,.75);
+    background:linear-gradient(180deg,rgba(58,12,88,.9),rgba(24,6,40,.9));
+    text-shadow:0 0 4px #fff, 0 0 10px #c56bff, 0 0 20px #7b2ff7;
+    box-shadow:0 0 14px rgba(167,91,255,.7), inset 0 0 14px rgba(167,91,255,.45);
+    animation:neonFlicker 5.5s steps(1) infinite;
+  }
+  .neon-pass small{
+    display:block; margin-top:1px; font-size:.58em; letter-spacing:.24em;
+    color:#ffe07a; text-shadow:0 0 6px #ffb52e, 0 0 14px #ff8a00;
+  }
+  @keyframes neonFlicker{
+    0%,88%,100%{ opacity:1; }
+    90%{ opacity:.55; }
+    92%{ opacity:1; }
+    94%{ opacity:.7; }
+  }
+
+  /* 벽면 현수막 */
+  .law-banner{
+    position:absolute; left:33.5%; top:21%; width:31%; height:7.4%; z-index:4;
+    display:flex; align-items:center; justify-content:center; pointer-events:none;
+    background:linear-gradient(180deg,#8a1b1b 0%,#5c0d12 60%,#43080d 100%);
+    border:2px solid var(--gold-line); border-radius:3px;
+    box-shadow:0 4px 0 rgba(0,0,0,.32), inset 0 0 0 2px rgba(255,215,120,.32), 0 0 16px rgba(255,180,60,.35);
+    color:#ffe9a8; font-family:var(--font-pixel); font-weight:700;
+    font-size:clamp(8px,1.12cqw,13px); letter-spacing:.03em; white-space:nowrap;
+    text-shadow:0 1px 0 rgba(0,0,0,.7), 0 0 10px rgba(255,190,60,.5);
+  }
+  .law-banner .shorts{ display:none; }
+  .law-banner .pin{
+    position:absolute; top:-4px; width:5px; height:5px; border-radius:50%;
+    background:#ffd76a; box-shadow:0 0 0 1.5px #6b4a00, 0 0 6px rgba(255,200,80,.9);
+  }
+  .law-banner .pin.l{ left:6%; }
+  .law-banner .pin.r{ right:6%; }
+  .law-banner .tail{ position:absolute; bottom:-14%; width:0; height:0; border-style:solid; }
+  .law-banner .tail.l{ left:3%; border-width:0 9px 10px 0; border-color:transparent #43080d transparent transparent; transform:rotate(8deg); }
+  .law-banner .tail.r{ right:3%; border-width:0 0 10px 9px; border-color:transparent transparent transparent #43080d; transform:rotate(-8deg); }
+
+  /* 반짝이 */
+  .map-sparkles{ position:absolute; inset:0; z-index:7; pointer-events:none; }
+  .map-sparkles span{
+    position:absolute; color:#ffe07a; font-size:clamp(9px,1.25cqw,15px); line-height:1;
+    text-shadow:0 0 8px rgba(255,200,70,.95), 0 0 16px rgba(255,150,40,.7);
+    animation:twinkle 3.6s ease-in-out infinite;
+  }
+  .map-sparkles .s1{ left:24%; top:26%; animation-delay:0s; }
+  .map-sparkles .s2{ left:59%; top:24%; animation-delay:.7s; color:#e3c4ff; text-shadow:0 0 8px rgba(200,150,255,.95); }
+  .map-sparkles .s3{ left:77%; top:33%; animation-delay:1.4s; }
+  .map-sparkles .s4{ left:33%; top:52%; animation-delay:2.1s; color:#b6f0ff; text-shadow:0 0 8px rgba(120,220,255,.95); }
+  .map-sparkles .s5{ left:69%; top:64%; animation-delay:1.1s; }
+  @keyframes twinkle{
+    0%,100%{ transform:scale(.7); opacity:.35; }
+    50%{ transform:scale(1.25); opacity:1; }
+  }
+
+  /* ── 방 안 소품: 왕관·법전·법봉·왕실 러그 ─────────────────── */
+  .rug{
+    background-color:#43196b;
+    background-image:
+      repeating-linear-gradient(90deg, rgba(255,215,120,.20) 0 4px, transparent 4px 14px),
+      repeating-linear-gradient(0deg, rgba(0,0,0,.18) 0 4px, transparent 4px 14px);
+    border-color:#2a0d3f;
+    box-shadow:
+      inset 0 0 0 7px #f0b93a,
+      inset 0 0 0 10px #2a0d3f,
+      4px 6px 0 rgba(0,0,0,.22),
+      0 0 26px rgba(240,185,58,.25);
+  }
+  .table .runner{
+    position:absolute; left:13%; right:13%; top:9%; height:44%; z-index:1;
+    background:linear-gradient(180deg,#6a2599,#3f1170);
+    border-top:3px solid var(--gold-line); border-bottom:3px solid var(--gold-line);
+    box-shadow:0 2px 0 rgba(0,0,0,.25), inset 0 0 12px rgba(255,215,120,.18);
+  }
+  .table .gavel{ position:absolute; right:27%; top:23%; width:15%; height:5%; z-index:2; background:#8a5227; border:2px solid #3b2516; transform:rotate(-16deg); box-shadow:1px 1px 0 rgba(0,0,0,.3); }
+  .table .gavel::after{ content:''; position:absolute; left:-24%; top:-130%; width:34%; height:340%; background:linear-gradient(180deg,#c68b4a,#7c471d); border:2px solid #3b2516; }
+  .shelf .book.law{
+    left:57%; height:52%; background:linear-gradient(180deg,#ffe07a,#d99a12);
+    color:#5a2c00; font-family:var(--font-pixel); font-weight:700; font-size:clamp(6px,.62cqw,8px);
+    display:flex; align-items:center; justify-content:center; line-height:1;
+    box-shadow:0 0 8px rgba(255,200,70,.7);
+  }
+  .whiteboard .note.pass{
+    right:10%; top:50%; background:#ffd24a; transform:rotate(5deg);
+    display:flex; align-items:center; justify-content:center;
+    font-family:var(--font-pixel); font-weight:700; font-size:clamp(6px,.78cqw,9px);
+    color:#b3121c; border:1px solid #d8a600; white-space:nowrap;
+    box-shadow:0 0 8px rgba(255,190,60,.6);
+  }
+  .poster{ overflow:visible; }
+  .poster-crown{
+    position:absolute; left:50%; top:-15%; width:60%; height:17%; transform:translateX(-50%) rotate(-6deg);
+    background:linear-gradient(180deg,#fff4b8,#ffdd63 46%,#e8a51b);
+    clip-path:polygon(0 100%,0 32%,18% 60%,30% 0,50% 44%,70% 0,82% 60%,100% 32%,100% 100%);
+    filter:drop-shadow(0 0 5px rgba(255,200,70,.95)) drop-shadow(1px 1px 0 rgba(0,0,0,.3));
+  }
+  .poster .poster-cap{ color:#8a1b1b; }
+
+  /* 캐릭터 왕관 */
+  .sprite .crown{
+    position:absolute; left:50%; top:-24%; width:74%; height:21%;
+    transform:translateX(-50%) rotate(-5deg); z-index:4; pointer-events:none;
+    background:linear-gradient(180deg,#fff8cf 0%,#ffe066 40%,#f0a800 100%);
+    clip-path:polygon(0 100%,0 32%,18% 60%,30% 0,50% 44%,70% 0,82% 60%,100% 32%,100% 100%);
+    filter:drop-shadow(0 0 4px rgba(255,200,70,.95)) drop-shadow(1px 2px 0 rgba(0,0,0,.28));
+    animation:crownBob 2.8s ease-in-out infinite;
+  }
+  .sprite .crown::after{
+    content:''; position:absolute; left:10%; right:10%; bottom:8%; height:24%;
+    background:linear-gradient(90deg,#ff4d6d 0 22%,#ffe066 22% 44%,#4dd2ff 44% 64%,#b06bff 64% 84%,#ff4d6d 84% 100%);
+    opacity:.95;
+  }
+  @keyframes crownBob{ 0%,100%{ transform:translateX(-50%) rotate(-5deg) translateY(0); } 50%{ transform:translateX(-50%) rotate(-1deg) translateY(-2px); } }
+  .nametag{ box-shadow:2px 2px 0 rgba(0,0,0,.22), 0 0 10px rgba(255,200,80,.35); }
+
+  /* ── 하단 카드: 가독성 유지한 채 금빛 포인트 ─────────────── */
+  .pixel-btn{
+    background:linear-gradient(180deg,#b06bff,#6b1fc0);
+    color:#fff5cf; border-color:#210a3a;
+    box-shadow:0 3px 0 #2c0b57, 2px 2px 0 rgba(0,0,0,.25), 0 0 12px rgba(160,90,255,.45);
+  }
+  .pixel-btn:active{ box-shadow:0 1px 0 #2c0b57; }
+  .task-form input:focus, .send-row input:focus{
+    border-color:#7b2ff7;
+    box-shadow:inset 2px 2px 0 rgba(59,37,22,.10), 0 0 0 3px rgba(123,47,247,.22);
+  }
+  .task-left input[type="checkbox"]{ accent-color:#7b2ff7; }
+  .msg.me{ background:#f4ecff; border-color:#7b2ff7; }
+  .chip-btn:hover{ background:#fff3dc; }
+  .task-item:hover{ box-shadow:2px 2px 0 rgba(59,37,22,.14), 0 0 10px rgba(255,200,80,.25); }
+
+  /* ── 폭죽 캔버스 + 토스트 ────────────────────────────────── */
+  #confettiCanvas{
+    position:fixed; inset:0; width:100%; height:100%; z-index:9998;
+    pointer-events:none; display:block;
+  }
+  .pass-toast{
+    position:fixed; left:50%; top:16%; z-index:9999; transform:translate(-50%,-14px) scale(.9);
+    padding:12px 24px; border-radius:12px; pointer-events:none; white-space:nowrap;
+    font-family:var(--font-display); font-size:clamp(14px,2vw,21px); letter-spacing:.01em;
+    color:#3a1000; background:linear-gradient(180deg,#fff6c9,#ffd24a 55%,#ffab00);
+    border:3px solid #6b2a00;
+    box-shadow:0 6px 0 #7d3700, 0 0 42px rgba(255,200,60,.85);
+    opacity:0; transition:opacity .25s ease, transform .4s cubic-bezier(.2,1.6,.4,1);
+  }
+  .pass-toast.show{ opacity:1; transform:translate(-50%,0) scale(1); }
+
+  /* ── 반응형 ─────────────────────────────────────────────── */
+  @media (max-width:1020px){
+    .brand h1{ font-size:16px; }
+    .hero{ grid-template-columns:70px minmax(0,1fr) auto 70px; }
+  }
+  @media (max-width:860px){
+    .topbar{ padding:8px 12px; gap:8px; }
+    .brand{ flex-wrap:wrap; row-gap:2px; }
+    .brand h1{ font-size:14px; line-height:1.15; flex:1 1 auto; }
+    .brand h1 .emj:last-child{ display:none; }
+    .conn{ font-size:10px; padding:3px 7px; }
+
+    .hero{ grid-template-columns:minmax(0,1fr); padding:11px 13px 13px; gap:9px; }
+    .statue{ display:none; }
+    .hero-kicker{ font-size:10px; letter-spacing:.06em; }
+    .hero-title{ font-size:15.5px; }
+    .hero-sub{ font-size:12.5px; }
+    .cheer-ticker{ font-size:10px; }
+    .hero-actions{ width:100%; }
+    .pass-btn{ width:100%; font-size:13px; padding:9px 12px; }
+    .pass-toast{ white-space:normal; width:max-content; max-width:88vw; text-align:center; }
+
+    .neon-pass{ display:none; }
+    .bunting{ left:29%; top:.4%; height:4.6%; }
+    .bunting .flag:nth-child(n+7){ display:none; }
+    .law-banner{ left:25%; width:50%; top:17.5%; height:6.4%; font-size:7.6px; }
+    .law-banner .full{ display:none; }
+    .law-banner .shorts{ display:inline; }
+    .map-sparkles .s2, .map-sparkles .s4{ display:none; }
+    .sprite .crown{ top:-20%; }
+  }
+  @media (max-width:420px){
+    .brand h1{ font-size:12.8px; }
+    .hero-title{ font-size:14px; }
+    .hero-sub{ font-size:11.5px; }
+    .law-banner{ font-size:7px; }
+  }
+  @media (prefers-reduced-motion:reduce){
+    .hero::after, .pass-btn, .sprite .crown, .map-sparkles span, body::after{ animation:none; }
+  }
 </style>
 </head>
 <body>
   <header class="topbar">
     <div class="brand">
       <span class="brand-mark" aria-hidden="true"><i></i><i></i></span>
-      <h1>피클 합동 비서실</h1>
-      <span class="brand-sub">3F · 명규 님 &amp; 원희 님</span>
+      <h1><span class="emj">👑</span><span class="gold-grad">킹갓제너럴 로스쿨 합격 기원 회의실</span><span class="emj">👑</span></h1>
+      <span class="brand-sub">피클 합동 비서실 · 3F · 명규 님 &amp; 원희 님</span>
     </div>
     <div class="conn" id="connBadge" data-state="loading">
       <span class="led" id="connLed"></span><span id="connText">연결 중…</span>
@@ -711,33 +1124,49 @@
   </header>
 
   <main class="layout">
+    <section class="hero" aria-label="원희 님 로스쿨 합격 기원">
+      <div class="statue left" aria-hidden="true"><img src="assets/lady-justice.webp" alt="" /></div>
+      <div class="hero-main">
+        <p class="hero-kicker"><img class="hero-seal" src="assets/scales.webp" alt="" aria-hidden="true" /> LEGENDARY PASS · 원희 님 로스쿨 합격 기원</p>
+        <h2 class="hero-title"><span class="emj">⚖️</span><span class="gold-grad">슈퍼울트라 법조인 강림!! 레전더리 최종합격!!</span><span class="emj">🔥</span></h2>
+        <p class="hero-sub"><span class="emj">✨</span> 원희 로스쿨 무조건 최초합!! <span class="emj">✨</span></p>
+        <p class="cheer-ticker" id="cheerTicker">⚖️ 정의는 원희 님 편입니다!!</p>
+      </div>
+      <div class="hero-actions">
+        <button type="button" class="pass-btn" id="fireworksBtn">🎉 합격 기원 폭죽 터뜨리기</button>
+      </div>
+      <div class="statue right" aria-hidden="true"><img src="assets/lady-justice.webp" alt="" /></div>
+    </section>
+
     <section class="card office-card">
       <div class="card-head">
-        <h2><span class="px"></span>오피스</h2>
-        <span class="card-sub">김크리(ㄱ) · 원희 비서(ㅍ)</span>
+        <h2><span class="px"></span>⚖️ 오피스</h2>
+        <span class="card-sub">김크리(ㄱ) · 원희 비서(ㅍ) · 합격 기원 중</span>
       </div>
 
       <div class="office-map" id="officeMap" role="img" aria-label="픽셀 오피스: 좌측 3D 작업실 데스크, 우측 워크스테이션 데스크, 중앙 합동 회의 테이블">
         <div class="floor"></div>
         <div class="wall"></div>
+        <div class="celebration-rays" aria-hidden="true"></div>
 
         <div class="window" aria-hidden="true">
           <span class="curtain l"></span><span class="curtain r"></span>
         </div>
 
         <div class="poster" aria-hidden="true">
+          <span class="poster-crown"></span>
           <span class="poster-face"><i class="l"></i><i class="r"></i></span>
-          <span class="poster-cap">합동 비서실</span>
+          <span class="poster-cap">합격 기원</span>
         </div>
 
         <div class="whiteboard" aria-hidden="true">
           <span class="wb-title">TO-DO</span>
           <span class="scrib s1"></span><span class="scrib s2"></span><span class="scrib s3"></span>
-          <span class="note yellow"></span><span class="note pink"></span>
+          <span class="note yellow"></span><span class="note pass">합격</span>
         </div>
 
         <div class="shelf" aria-hidden="true">
-          <span class="book b1"></span><span class="book b2"></span><span class="book b3"></span>
+          <span class="book b1"></span><span class="book b2"></span><span class="book b3"></span><span class="book law">법</span>
           <span class="mug"></span><span class="plank"></span>
         </div>
 
@@ -761,7 +1190,8 @@
           <span class="chair c1"></span><span class="chair c2"></span>
           <span class="chair c3"></span><span class="chair c4"></span>
           <span class="table-top"></span>
-          <span class="cup"></span><span class="papers"></span>
+          <span class="runner"></span>
+          <span class="cup"></span><span class="papers"></span><span class="gavel"></span>
           <span class="table-label">합동 회의 테이블</span>
         </div>
 
@@ -782,9 +1212,32 @@
           <span class="desk-plate">워크스테이션</span>
         </div>
 
+        <div class="bunting" aria-hidden="true">
+          <span class="string"></span>
+          <span class="flag f1"></span><span class="flag f2"></span><span class="flag f3"></span>
+          <span class="flag f4"></span><span class="flag f5"></span><span class="flag f6"></span>
+          <span class="flag f7"></span><span class="flag f8"></span><span class="flag f9"></span>
+          <span class="flag f10"></span><span class="flag f11"></span>
+        </div>
+
+        <div class="neon-pass" aria-hidden="true">PASS<small>최초합</small></div>
+
+        <div class="law-banner" aria-hidden="true">
+          <span class="pin l"></span><span class="pin r"></span>
+          <span class="full">⚖️ 원희 로스쿨 최초합 기원 ⚖️</span>
+          <span class="shorts">⚖️ 최초합 기원 ⚖️</span>
+          <span class="tail l"></span><span class="tail r"></span>
+        </div>
+
+        <div class="map-sparkles" aria-hidden="true">
+          <span class="s1">✦</span><span class="s2">✦</span><span class="s3">✦</span>
+          <span class="s4">✦</span><span class="s5">✦</span>
+        </div>
+
         <div class="agent" id="agent-kiri" data-zone="desk">
           <div class="bubble" id="speech-kiri">대기 중</div>
           <div class="sprite">
+            <span class="crown" aria-hidden="true"></span>
             <span class="leaf-top"></span>
             <div class="body kiri">
               <span class="eye l"></span><span class="eye r"></span>
@@ -798,6 +1251,7 @@
         <div class="agent" id="agent-wonhui" data-zone="desk">
           <div class="bubble" id="speech-wonhui">합류 대기 중</div>
           <div class="sprite">
+            <span class="crown" aria-hidden="true"></span>
             <span class="leaf-top"></span>
             <div class="body wonhui">
               <span class="eye l"></span><span class="eye r"></span>
@@ -813,7 +1267,7 @@
     <div class="lower">
       <section class="card tasks-card">
         <div class="card-head">
-          <h2><span class="px"></span>공유 할 일</h2>
+          <h2><span class="px"></span>🏆 공유 할 일</h2>
           <span class="card-sub" id="taskCount">0건 남음</span>
         </div>
         <div class="tasks-wrap">
@@ -827,7 +1281,7 @@
 
       <section class="card chat-card">
         <div class="card-head">
-          <h2><span class="px"></span>비서실 채팅</h2>
+          <h2><span class="px"></span>💬 비서실 채팅</h2>
           <span class="card-sub">@김크리 / @원희비서 호출</span>
         </div>
         <div class="chat-box" id="chatBox" aria-live="polite"></div>
@@ -1025,6 +1479,132 @@
     await fetch(`${DB_URL}/tasks/${id}.json`, { method: "DELETE" });
     loadAll();
   };
+</script>
+
+<canvas id="confettiCanvas" aria-hidden="true"></canvas>
+<div class="pass-toast" id="passToast" role="status" aria-live="polite">🎉 원희 님 로스쿨 최초합 기원!! 🎉</div>
+
+<script>
+  /* ── 합격 기원 폭죽 + 응원 문구 (프론트엔드 전용, Firebase 데이터 미접촉) ── */
+  (function () {
+    const canvas = document.getElementById("confettiCanvas");
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    const btn = document.getElementById("fireworksBtn");
+    const toast = document.getElementById("passToast");
+    const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    let W = 0, H = 0, dpr = 1;
+    function resize() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      W = window.innerWidth;
+      H = window.innerHeight;
+      canvas.width = Math.round(W * dpr);
+      canvas.height = Math.round(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    resize();
+    window.addEventListener("resize", resize);
+
+    const COLORS = ["#ffd24a", "#fff3b0", "#ff5fd2", "#a75bff", "#5ad2ff", "#7dff9b", "#ff8a3d", "#ff3b5c", "#ffffff"];
+    let parts = [];
+    let raf = 0;
+    let last = 0;
+
+    function burst(x, y, n, power) {
+      for (let i = 0; i < n; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const sp = (0.3 + Math.random() * 0.95) * power;
+        parts.push({
+          x, y,
+          vx: Math.cos(a) * sp,
+          vy: Math.sin(a) * sp - Math.random() * 1.4,
+          g: 0.021 + Math.random() * 0.03,
+          w: 3 + Math.random() * 6,
+          h: 5 + Math.random() * 9,
+          rot: Math.random() * Math.PI,
+          vr: (Math.random() - 0.5) * 0.32,
+          color: COLORS[(Math.random() * COLORS.length) | 0],
+          life: 1,
+          decay: 0.005 + Math.random() * 0.008,
+          round: Math.random() < 0.24
+        });
+      }
+    }
+
+    function frame(t) {
+      if (!last) last = t;
+      const dt = Math.min(34, t - last) / 16;
+      last = t;
+      ctx.clearRect(0, 0, W, H);
+      parts = parts.filter(p => p.life > 0 && p.y < H + 90);
+      for (const p of parts) {
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.vy += p.g * dt;
+        p.vx *= 0.994;
+        p.rot += p.vr * dt;
+        p.life -= p.decay * dt;
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, Math.min(1, p.life));
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.fillStyle = p.color;
+        if (p.round) {
+          ctx.beginPath();
+          ctx.arc(0, 0, p.w / 2, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h * Math.abs(Math.cos(p.rot)));
+        }
+        ctx.restore();
+      }
+      if (parts.length) {
+        raf = requestAnimationFrame(frame);
+      } else {
+        ctx.clearRect(0, 0, W, H);
+        raf = 0;
+      }
+    }
+
+    function celebrate() {
+      if (!raf) { last = 0; raf = requestAnimationFrame(frame); }
+      const r = btn ? btn.getBoundingClientRect() : { left: W / 2, top: H / 2, width: 0, height: 0 };
+      burst(r.left + r.width / 2, r.top + r.height / 2, reduceMotion ? 30 : 95, 15);
+      burst(W * 0.5, H * 0.30, reduceMotion ? 24 : 75, 13);
+      burst(W * 0.18, H * 0.58, reduceMotion ? 12 : 45, 12);
+      burst(W * 0.82, H * 0.58, reduceMotion ? 12 : 45, 12);
+      if (toast) {
+        toast.classList.add("show");
+        clearTimeout(celebrate._t);
+        celebrate._t = setTimeout(() => toast.classList.remove("show"), 2700);
+      }
+    }
+
+    if (btn) btn.addEventListener("click", celebrate);
+
+    /* 응원 문구 로테이션 */
+    const ticker = document.getElementById("cheerTicker");
+    const cheers = [
+      "⚖️ 정의는 원희 님 편입니다!!",
+      "🖋️ 답안지에 기적을 쓰는 중…",
+      "🏛️ 법조인 등용문 통과 기원!",
+      "👑 최초합은 이미 정해져 있습니다!!",
+      "🔥 오늘도 한 단계 더 레전더리!",
+      "🎓 김크리·원희비서가 함께 빕니다!"
+    ];
+    if (ticker) {
+      let idx = 0;
+      setInterval(() => {
+        idx = (idx + 1) % cheers.length;
+        ticker.classList.add("fade");
+        setTimeout(() => {
+          ticker.textContent = cheers[idx];
+          ticker.classList.remove("fade");
+        }, 320);
+      }, 4200);
+    }
+  })();
 </script>
 </body>
 </html>
