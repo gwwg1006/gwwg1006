@@ -10,6 +10,9 @@
 </style>
 </head>
 <body>
-  <iframe id="frame" src="./index.html?preview=mobile" title="모바일 미리보기"></iframe>
+  <iframe id="frame" title="모바일 미리보기"></iframe>
+  <script>
+    document.getElementById("frame").src = "./index.html?preview=mobile&cb=" + Date.now();
+  </script>
 </body>
 </html>

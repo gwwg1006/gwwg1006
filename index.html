@@ -1389,32 +1389,57 @@
     });
   }
 
+  let lastMsgSig = null;
+  let forceChatScroll = true; // 최초 로드와 직접 전송 때만 바닥 고정
+
+  function messagesSignature(messages) {
+    return Object.entries(messages || {})
+      .map(([id, m]) => `${id}|${m.ts || 0}|${m.sender || ""}|${m.role || ""}|${m.text || ""}`)
+      .sort()
+      .join("\u0001");
+  }
+
   function renderMessages(messages) {
+    const sig = messagesSignature(messages);
+    // 새 메시지가 없으면 DOM을 다시 그리지 않고 스크롤 위치도 건드리지 않는다.
+    if (sig === lastMsgSig) return;
+    lastMsgSig = sig;
+
     const list = Object.entries(messages || {})
       .map(([id, m]) => ({ id, ...m }))
       .sort((a, b) => (a.ts || 0) - (b.ts || 0));
 
+    const prevScrollTop = chatBox.scrollTop;
+    const nearBottom = chatBox.scrollHeight - chatBox.scrollTop - chatBox.clientHeight <= 60;
+    // 처음 불러온 직후 · 이미 바닥 근처 · 방금 직접 보낸 경우에만 맨 아래로 따라간다.
+    const stick = forceChatScroll || nearBottom;
+
     if (!list.length) {
       chatBox.innerHTML = '<div class="empty">아직 대화가 없어요.<br />@김크리 나 @원희비서 를 불러보세요!</div>';
-      return;
+    } else {
+      chatBox.innerHTML = list.map(m => {
+        const isMe = m.sender === senderSelect.value;
+        const role = m.role === "kiri" ? "kiri" : (m.role === "wonhui" ? "wonhui" : "");
+        const chipCls = role || "user";
+        const chipTxt = role === "kiri" ? "ㄱ" : (role === "wonhui" ? "ㅍ" : "명");
+        return `
+          <div class="msg ${isMe ? "me" : ""} ${role}">
+            <div class="msg-meta">
+              <span class="who"><span class="chip ${chipCls}">${chipTxt}</span>${escapeHtml(m.sender || "익명")}</span>
+              <span>${formatTime(m.ts)}</span>
+            </div>
+            <p class="msg-text">${escapeHtml(m.text)}</p>
+          </div>
+        `;
+      }).join("");
     }
 
-    chatBox.innerHTML = list.map(m => {
-      const isMe = m.sender === senderSelect.value;
-      const role = m.role === "kiri" ? "kiri" : (m.role === "wonhui" ? "wonhui" : "");
-      const chipCls = role || "user";
-      const chipTxt = role === "kiri" ? "ㄱ" : (role === "wonhui" ? "ㅍ" : "명");
-      return `
-        <div class="msg ${isMe ? "me" : ""} ${role}">
-          <div class="msg-meta">
-            <span class="who"><span class="chip ${chipCls}">${chipTxt}</span>${escapeHtml(m.sender || "익명")}</span>
-            <span>${formatTime(m.ts)}</span>
-          </div>
-          <p class="msg-text">${escapeHtml(m.text)}</p>
-        </div>
-      `;
-    }).join("");
-    chatBox.scrollTop = chatBox.scrollHeight;
+    if (stick) {
+      chatBox.scrollTop = chatBox.scrollHeight;
+    } else {
+      chatBox.scrollTop = prevScrollTop; // 위로 올려 읽는 중이면 읽던 자리를 지킨다.
+    }
+    forceChatScroll = false;
   }
 
   function renderTasks(tasks) {
@@ -1473,6 +1498,13 @@
         ts: Date.now()
       })
     });
+    forceChatScroll = true; // 방금 직접 보냈으니 새 메시지로 따라간다.
+    loadAll();
+  });
+
+  // 보내는 사람을 바꾸면 '내 메시지' 정렬이 달라지므로 한 번만 다시 그린다.
+  senderSelect.addEventListener("change", () => {
+    lastMsgSig = null;
     loadAll();
   });
 
