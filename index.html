@@ -1442,7 +1442,20 @@
     forceChatScroll = false;
   }
 
+  let lastTaskSig = null;
+
+  function tasksSignature(tasks) {
+    return Object.entries(tasks || {})
+      .map(([id, t]) => `${id}|${t.done ? 1 : 0}|${t.title || ""}|${t.ts || 0}`)
+      .sort()
+      .join("\u0001");
+  }
+
   function renderTasks(tasks) {
+    const sig = tasksSignature(tasks);
+    if (sig === lastTaskSig) return; // 바뀐 것이 없으면 다시 그리지 않는다.
+    lastTaskSig = sig;
+
     const list = Object.entries(tasks || {})
       .map(([id, t]) => ({ id, ...t }))
       .sort((a, b) => (a.ts || 0) - (b.ts || 0));
