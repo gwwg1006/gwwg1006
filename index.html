@@ -897,11 +897,13 @@
   .bunting{ position:absolute; left:26%; right:1.4%; top:.5%; height:5.6%; z-index:5; pointer-events:none; }
   .bunting .string{
     position:absolute; inset:0 0 auto 0; height:1px;
-    border-top:2px solid rgba(255,228,160,.85);
-    box-shadow:0 0 6px rgba(255,200,80,.75);
+    border-top:2px solid rgba(176,122,46,.75);
+    box-shadow:0 1px 0 rgba(255,255,255,.5), 0 2px 3px rgba(90,50,10,.25);
     transform:rotate(-.45deg); transform-origin:left center;
   }
-  .bunting .flag{ position:absolute; top:1px; width:2.35%; height:66%; clip-path:polygon(0 0,100% 0,50% 100%); filter:drop-shadow(1px 1px 0 rgba(0,0,0,.25)); }
+  .bunting .flag{ position:absolute; top:1px; width:1.75%; height:78%; clip-path:polygon(0 0,100% 0,50% 100%); filter:drop-shadow(1px 1px 0 rgba(0,0,0,.22)); }
+  .bunting .f2, .bunting .f6, .bunting .f10{ top:3px; }
+  .bunting .f3, .bunting .f4, .bunting .f5, .bunting .f7, .bunting .f8, .bunting .f9{ top:2px; }
   .bunting .f1{ left:1%;  background:linear-gradient(180deg,#ffe98f,#ffb52e); }
   .bunting .f2{ left:10%; background:linear-gradient(180deg,#d9a6ff,#7b2ff7); }
   .bunting .f3{ left:19%; background:linear-gradient(180deg,#ff9ee4,#ff3fae); }
@@ -1122,6 +1124,7 @@
     .chat-card .chat-box{ min-height:0; }
 
     .neon-pass{ display:none; }    .bunting{ left:29%; top:.4%; height:4.6%; }
+    .bunting .flag{ width:2.6%; }
     .bunting .flag:nth-child(n+7){ display:none; }
     .law-banner{ left:25%; width:50%; top:17.5%; height:6.4%; font-size:7.6px; }
     .law-banner .full{ display:none; }
@@ -1594,8 +1597,8 @@
           vx: Math.cos(a) * sp,
           vy: Math.sin(a) * sp - Math.random() * 1.4,
           g: 0.021 + Math.random() * 0.03,
-          w: 3 + Math.random() * 6,
-          h: 5 + Math.random() * 9,
+          w: 4 + Math.random() * 7,
+          h: 6 + Math.random() * 10,
           rot: Math.random() * Math.PI,
           vr: (Math.random() - 0.5) * 0.32,
           color: COLORS[(Math.random() * COLORS.length) | 0],
@@ -1644,14 +1647,14 @@
     function celebrate() {
       if (!raf) { last = 0; raf = requestAnimationFrame(frame); }
       const r = btn ? btn.getBoundingClientRect() : { left: W / 2, top: H / 2, width: 0, height: 0 };
-      burst(r.left + r.width / 2, r.top + r.height / 2, reduceMotion ? 30 : 95, 15);
-      burst(W * 0.5, H * 0.30, reduceMotion ? 24 : 75, 13);
-      burst(W * 0.18, H * 0.58, reduceMotion ? 12 : 45, 12);
-      burst(W * 0.82, H * 0.58, reduceMotion ? 12 : 45, 12);
+      burst(r.left + r.width / 2, r.top + r.height / 2, reduceMotion ? 30 : 110, 15);
+      burst(W * 0.5, H * 0.30, reduceMotion ? 24 : 85, 13);
+      burst(W * 0.18, H * 0.58, reduceMotion ? 12 : 55, 12);
+      burst(W * 0.82, H * 0.58, reduceMotion ? 12 : 55, 12);
       if (toast) {
         toast.classList.add("show");
         clearTimeout(celebrate._t);
-        celebrate._t = setTimeout(() => toast.classList.remove("show"), 2700);
+        celebrate._t = setTimeout(() => toast.classList.remove("show"), 3200);
       }
     }
 
