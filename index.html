@@ -1171,7 +1171,7 @@
   .printfarm .farm-base .fil-box.f2{ left:19%; background:linear-gradient(180deg,#8ce0ff,#2f96c8); }
   .printfarm .farm-base .fil-box.f3{ left:33%; background:linear-gradient(180deg,#ff9ee4,#d13f9e); }
   .printfarm .farm-sign{
-    position:absolute; left:50%; bottom:3.6%; transform:translateX(-50%); z-index:2;
+    position:absolute; left:74%; bottom:3.6%; transform:translateX(-50%); z-index:2;
     font-family:var(--font-pixel); font-size:clamp(6.5px,.72cqw,9px); color:#ffe9c7;
     background:linear-gradient(180deg,#4d1279,#2a0d3f);
     border:1.5px solid var(--gold-line); border-radius:2px; padding:0 5px; white-space:nowrap;
@@ -1250,12 +1250,12 @@
   @keyframes ledPulse{ 0%,100%{ opacity:1; } 50%{ opacity:.35; } }
 
   /* ── 출력물 통 ────────────────────────────────────────────── */
-  .part-bin{ position:absolute; left:33.4%; top:41.8%; width:7.8%; height:12.8%; z-index:5; }
+  .part-bin{ position:absolute; left:33.2%; top:41.4%; width:8.6%; height:13.4%; z-index:5; }
   .part-bin .bin-stack{ position:absolute; left:2%; right:2%; bottom:12%; height:86%; z-index:1; }
   .part-bin .bin-part{
-    position:absolute; width:24%; height:20%; border-radius:1px;
-    background:var(--pc,#ffb52e); border:1px solid rgba(0,0,0,.4);
-    box-shadow:inset 2px 0 0 rgba(255,255,255,.32);
+    position:absolute; width:28%; height:19%; border-radius:1px;
+    background:var(--pc,#ffb52e); border:1px solid rgba(0,0,0,.45);
+    box-shadow:inset 2px 0 0 rgba(255,255,255,.34), 0 1px 1px rgba(0,0,0,.25);
   }
   .part-bin .bin-body{
     position:absolute; left:0; right:0; bottom:0; height:70%; z-index:2;
@@ -1332,7 +1332,7 @@
 
     .printfarm{ left:1%; top:15.6%; width:98%; height:17%; }
     .p3c{ bottom:22%; }
-    .part-bin{ left:33.4%; top:36.5%; width:15.5%; height:9.5%; }
+    .part-bin{ left:33.2%; top:36.5%; width:15.5%; height:9.5%; }
     .part-bin .bin-plate{ font-size:6px; }
     #agent-myeonggyu{ left:14%; top:50%; }
     .agent.my .sprite{ width:clamp(28px,8.6cqw,40px); }
@@ -2061,16 +2061,26 @@
       cur.y = y;
       return sleep(dur + 60).then(() => mg.classList.remove("is-walking"));
     }
+    const BIN_SLOTS = [
+      { l: 2, b: 12, r: -8 }, { l: 34, b: 12, r: 5 }, { l: 64, b: 13, r: -4 },
+      { l: 16, b: 32, r: 6 }, { l: 48, b: 31, r: -7 }, { l: 72, b: 33, r: 3 },
+      { l: 26, b: 52, r: -5 }, { l: 54, b: 53, r: 8 }, { l: 38, b: 72, r: -3 }
+    ];
+    let pile = [];
     function dropIn(color) {
-      const p = document.createElement("span");
-      p.className = "bin-part";
-      p.style.setProperty("--pc", color);
-      p.style.left = (3 + Math.random() * 58).toFixed(1) + "%";
-      p.style.bottom = (24 + Math.random() * 62).toFixed(1) + "%";
-      p.style.transform = "rotate(" + (Math.random() * 40 - 20).toFixed(0) + "deg)";
-      stack.appendChild(p);
-      const kids = stack.querySelectorAll(".bin-part");
-      if (kids.length > 12) kids[0].remove();
+      pile.push(color);
+      if (pile.length > BIN_SLOTS.length) pile.shift();
+      stack.textContent = "";
+      pile.forEach((c, i) => {
+        const s = BIN_SLOTS[i];
+        const p = document.createElement("span");
+        p.className = "bin-part";
+        p.style.setProperty("--pc", c);
+        p.style.left = s.l + "%";
+        p.style.bottom = s.b + "%";
+        p.style.transform = "rotate(" + s.r + "deg)";
+        stack.appendChild(p);
+      });
       collected += 1;
       countEl.textContent = collected;
       bin.classList.remove("is-drop");
