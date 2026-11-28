@@ -995,8 +995,7 @@
     border-top:3px solid var(--gold-line); border-bottom:3px solid var(--gold-line);
     box-shadow:0 2px 0 rgba(0,0,0,.25), inset 0 0 12px rgba(255,215,120,.18);
   }
-  .table .gavel{ position:absolute; left:6%; top:64%; width:15%; height:5%; z-index:2; background:#8a5227; border:2px solid #3b2516; transform:rotate(-14deg); box-shadow:1px 1px 0 rgba(0,0,0,.3); }
-  .table .gavel::after{ content:''; position:absolute; left:-6%; top:-110%; width:28%; height:320%; background:linear-gradient(180deg,#c68b4a,#7c471d); border:2px solid #3b2516; border-radius:1px; }
+  .table .gavel{ display:none; }
   .shelf .book.law{
     left:57%; height:52%; background:linear-gradient(180deg,#ffe07a,#d99a12);
     color:#5a2c00; font-family:var(--font-pixel); font-weight:700; font-size:clamp(6px,.62cqw,8px);
@@ -1029,7 +1028,7 @@
 
   /* 캐릭터 왕관 */
   .sprite .crown{
-    position:absolute; left:50%; top:-28%; width:80%; height:25%;
+    position:absolute; left:50%; top:-9%; width:84%; height:25%;
     transform:translateX(-50%) rotate(-4deg); z-index:4; pointer-events:none;
     animation:crownBob 2.8s ease-in-out infinite;
     filter:drop-shadow(0 0 4px rgba(255,200,70,.95)) drop-shadow(1px 2px 0 rgba(0,0,0,.28));
@@ -1050,6 +1049,9 @@
     box-shadow:0 1px 0 rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.55);
   }
   @keyframes crownBob{ 0%,100%{ transform:translateX(-50%) rotate(-4deg) translateY(0); } 50%{ transform:translateX(-50%) rotate(0deg) translateY(-2px); } }
+  .agent .bubble{ z-index:1; }
+  .agent .sprite{ z-index:2; }
+
   .nametag{ box-shadow:2px 2px 0 rgba(0,0,0,.22), 0 0 10px rgba(255,200,80,.35); }
 
   /* ── 하단 카드: 가독성 유지한 채 금빛 포인트 ─────────────── */
@@ -1121,7 +1123,7 @@
     .law-banner .full{ display:none; }
     .law-banner .shorts{ display:inline; }
     .map-sparkles .s2, .map-sparkles .s4{ display:none; }
-    .sprite .crown{ top:-20%; }
+    .sprite .crown{ top:-10%; width:86%; }
   }
   @media (max-width:420px){
     .brand h1{ font-size:12.8px; }
@@ -1214,7 +1216,7 @@
           <span class="chair c3"></span><span class="chair c4"></span>
           <span class="table-top"></span>
           <span class="runner"></span>
-          <span class="cup"></span><span class="papers"></span><span class="gavel"></span>
+          <span class="cup"></span><span class="papers"></span>
           <span class="table-label">합동 회의 테이블</span>
         </div>
 
