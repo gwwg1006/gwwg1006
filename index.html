@@ -2318,7 +2318,8 @@
           await sleep(420);
 
           const b = box(bin);
-          await walkTo(b.x + b.w * 0.8, b.y - 0.5);
+          // 통 왼쪽에 선다 — 오른쪽 위의 누적 배지를 가리지 않는다
+          await walkTo(b.x + b.w * 0.18, b.y - 0.5);
           say("통에 쏙!");
           mg.classList.remove("holding");
           pushPart(target.color);
@@ -2378,7 +2379,7 @@
           else { m.prog = 0.3 + i * 0.12; m.el.style.setProperty("--fill", m.prog.toFixed(2)); }
         });
         const b = box(bin);
-        mg.style.left = (b.x + b.w * 0.8) + "%";
+        mg.style.left = (b.x + b.w * 0.18) + "%";
         mg.style.top = (b.y - 0.5) + "%";
         // 움직이는 수거는 없지만 누적 개수는 DB를 따라간다
         setInterval(async () => {
