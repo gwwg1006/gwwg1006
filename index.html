@@ -856,7 +856,7 @@
     animation:btnPulse 2.8s ease-in-out infinite;
   }
   .pass-btn:hover{ filter:brightness(1.06); }
-  .pass-btn:active{ transform:translateY(3px); box-shadow:0 1px 0 #8a4a00, 0 0 12px rgba(255,190,60,.5); }
+  .pass-btn:active{ transform:none; box-shadow:0 2px 0 #8a4a00, 0 0 12px rgba(255,190,60,.5); }
   @keyframes btnPulse{
     0%,100%{ box-shadow:0 4px 0 #8a4a00, 0 0 14px rgba(255,190,60,.45), inset 0 2px 0 rgba(255,255,255,.55); }
     50%{ box-shadow:0 4px 0 #8a4a00, 0 0 26px rgba(255,190,60,.95), inset 0 2px 0 rgba(255,255,255,.55); }
@@ -1603,7 +1603,7 @@
           vr: (Math.random() - 0.5) * 0.32,
           color: COLORS[(Math.random() * COLORS.length) | 0],
           life: 1,
-          decay: 0.005 + Math.random() * 0.008,
+          decay: 0.0032 + Math.random() * 0.005,
           round: Math.random() < 0.24
         });
       }
@@ -1647,14 +1647,25 @@
     function celebrate() {
       if (!raf) { last = 0; raf = requestAnimationFrame(frame); }
       const r = btn ? btn.getBoundingClientRect() : { left: W / 2, top: H / 2, width: 0, height: 0 };
-      burst(r.left + r.width / 2, r.top + r.height / 2, reduceMotion ? 30 : 110, 15);
-      burst(W * 0.5, H * 0.30, reduceMotion ? 24 : 85, 13);
-      burst(W * 0.18, H * 0.58, reduceMotion ? 12 : 55, 12);
-      burst(W * 0.82, H * 0.58, reduceMotion ? 12 : 55, 12);
+      const cx = r.left + r.width / 2;
+      const cy = r.top + r.height / 2;
+      // 버튼 → 중앙 → 좌우 순서로 여러 번 터뜨려 축제가 잠깐 이어지게 한다.
+      const waves = [
+        [0, cx, cy, reduceMotion ? 30 : 110, 15],
+        [280, W * 0.5, H * 0.28, reduceMotion ? 24 : 85, 13],
+        [620, W * 0.22, H * 0.46, reduceMotion ? 14 : 60, 12],
+        [960, W * 0.78, H * 0.46, reduceMotion ? 14 : 60, 12]
+      ];
+      waves.forEach(([delay, x, y, n, p]) => {
+        setTimeout(() => {
+          burst(x, y, n, p);
+          if (!raf) { last = 0; raf = requestAnimationFrame(frame); }
+        }, delay);
+      });
       if (toast) {
         toast.classList.add("show");
         clearTimeout(celebrate._t);
-        celebrate._t = setTimeout(() => toast.classList.remove("show"), 3200);
+        celebrate._t = setTimeout(() => toast.classList.remove("show"), 5200);
       }
     }
 
