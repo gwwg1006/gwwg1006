@@ -1275,15 +1275,16 @@
     font-family:var(--font-pixel); font-size:clamp(5.5px,.62cqw,8px); color:#0d2233;
     background:#eaf6ff; border:1.5px solid #14303f; padding:0 3px; white-space:nowrap;
   }
-  .part-bin .bin-count{
-    position:absolute; left:-10%; top:-12%; z-index:6; min-width:36%; text-align:center;
+  /* 누적 배지는 통 바깥(맵 기준)에 두어, 명규가 지나가도 숫자가 가려지지 않는다 */
+  .bin-count{
+    position:absolute; left:32%; top:39.8%; z-index:9; transform:translateY(-100%); text-align:center;
     font-family:var(--font-pixel); font-size:clamp(7px,.74cqw,9.5px); color:#3a1000;
     background:linear-gradient(180deg,#fff6c9,#ffd24a); border:1.5px solid #6b2a00; border-radius:6px;
-    padding:0 2px; box-shadow:0 1px 0 rgba(0,0,0,.25);
+    padding:0 3px; box-shadow:0 1px 0 rgba(0,0,0,.25);
     white-space:nowrap; line-height:1.3; letter-spacing:0;
   }
   /* 네 자리부터는 배지가 좁아지므로 살짝 줄여 통 옆에 붙여 둔다 */
-  .part-bin .bin-count.is-wide{ font-size:clamp(6px,.6cqw,8px); letter-spacing:-.03em; }
+  .bin-count.is-wide{ font-size:clamp(6px,.6cqw,8px); letter-spacing:-.03em; }
   .part-bin.is-drop{ animation:binBump .42s ease; }
   @keyframes binBump{
     0%{ transform:translateY(0) scaleY(1); }
@@ -1336,6 +1337,7 @@
     .printfarm{ left:1%; top:15%; width:98%; height:16.5%; }
     .p3c{ bottom:22%; }
     .part-bin{ left:33.2%; top:33.6%; width:15.5%; height:10%; }
+    .bin-count{ top:32.4%; }
     .part-bin .bin-plate{ font-size:6px; }
     #agent-myeonggyu{ left:14%; top:50%; }
     .agent.my .sprite{ width:clamp(28px,8.6cqw,40px); }
@@ -1456,8 +1458,8 @@
           <span class="bin-body"></span>
           <span class="bin-rim"></span>
           <span class="bin-plate">출력물 통</span>
-          <span class="bin-count" id="binCount" title="누적 출력물">…</span>
         </div>
+        <span class="bin-count" id="binCount" title="누적 출력물">…</span>
 
         <div class="rug" aria-hidden="true"></div>
 
