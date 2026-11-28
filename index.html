@@ -1141,6 +1141,207 @@
   @media (prefers-reduced-motion:reduce){
     .hero::after, .pass-btn, .sprite .crown, .map-sparkles span, body::after{ animation:none; }
   }
+
+  /* ══════════════════════════════════════════════════════════════
+     🖨️ 뱀부랩 P3C 프린트팜 + 실시간 출력물 수거 (2026-11-28)
+     · 별도 방을 만들지 않고 왼쪽 뒤편 벽면/바닥 자리에 P3C 5대
+     · 앞 바닥에 '출력물 통', '명규' 캐릭터가 완료 → 수거 → 통을 순환
+     · 창문·포스터는 폭/위치만 살짝 조정하고 나머지는 그대로 둔다
+     ══════════════════════════════════════════════════════════════ */
+
+  /* 좌측 뒤편을 프린트팜 자리로 비운다 */
+  .window{ left:1.6%; top:2%; width:12.4%; height:11.2%; }
+  .poster{ left:15.6%; top:2.6%; width:8.2%; height:10.4%; }
+  .plant{ left:35.2%; top:29.6%; }
+
+  /* ── 프린트팜 카운터 ──────────────────────────────────────── */
+  .printfarm{ position:absolute; left:1.2%; top:14.8%; width:31.6%; height:26%; z-index:3; }
+  .printfarm .farm-base{
+    position:absolute; left:.6%; right:.6%; bottom:0; height:17%; z-index:0;
+    background:linear-gradient(180deg,#7d4c23 0%,#5a3416 60%,#432610 100%);
+    border:2.5px solid #2b1a0d;
+    box-shadow:inset 0 2px 0 rgba(255,255,255,.12), 2px 3px 0 rgba(0,0,0,.22);
+  }
+  .printfarm .farm-base .fil-box{
+    position:absolute; bottom:12%; width:11%; height:52%;
+    border:1.5px solid #241407; border-radius:1px;
+    box-shadow:inset 0 2px 0 rgba(255,255,255,.28);
+  }
+  .printfarm .farm-base .fil-box.f1{ left:5%; background:linear-gradient(180deg,#ffd15c,#d99a12); }
+  .printfarm .farm-base .fil-box.f2{ left:19%; background:linear-gradient(180deg,#8ce0ff,#2f96c8); }
+  .printfarm .farm-base .fil-box.f3{ left:33%; background:linear-gradient(180deg,#ff9ee4,#d13f9e); }
+  .printfarm .farm-sign{
+    position:absolute; left:50%; bottom:3.6%; transform:translateX(-50%); z-index:2;
+    font-family:var(--font-pixel); font-size:clamp(6.5px,.72cqw,9px); color:#ffe9c7;
+    background:linear-gradient(180deg,#4d1279,#2a0d3f);
+    border:1.5px solid var(--gold-line); border-radius:2px; padding:0 5px; white-space:nowrap;
+    box-shadow:0 0 8px rgba(255,186,60,.45);
+  }
+  .printfarm .farm-sign b{ color:#ffd76a; font-weight:700; }
+  .printfarm .farm-counter{
+    position:absolute; left:0; right:0; bottom:15%; height:8%; z-index:1;
+    background:linear-gradient(180deg,#d8a267,#a3652f);
+    border:2.5px solid #3b2516;
+    box-shadow:inset 0 3px 0 rgba(255,255,255,.34), 0 3px 0 rgba(0,0,0,.24);
+  }
+
+  /* ── P3C 본체 ─────────────────────────────────────────────── */
+  .p3c{ position:absolute; bottom:22.5%; width:17.2%; height:64%; z-index:2; }
+  .p3c.p1{ left:1.6%; }
+  .p3c.p2{ left:20.9%; }
+  .p3c.p3{ left:40.2%; }
+  .p3c.p4{ left:59.5%; }
+  .p3c.p5{ left:78.8%; }
+  .p3c .reel{
+    position:absolute; left:50%; top:-7%; width:48%; height:19%; transform:translateX(-50%);
+    background:#1c2027; border:1.5px solid #0b0e13; border-radius:50%; z-index:0;
+    box-shadow:inset 0 0 0 2px var(--pc,#ffb52e), 0 1px 2px rgba(0,0,0,.45);
+  }
+  .p3c .cab{
+    position:absolute; inset:0; z-index:1;
+    background:linear-gradient(180deg,#454b55 0%,#2c3038 58%,#1d2027 100%);
+    border:2px solid #0f1116; border-radius:3px 3px 2px 2px;
+    box-shadow:inset 0 2px 0 rgba(255,255,255,.15), 0 3px 0 rgba(0,0,0,.34);
+  }
+  .p3c .led{
+    position:absolute; right:9%; top:6%; width:19%; height:9%; z-index:3;
+    background:var(--ledc,#ff9a3d); box-shadow:0 0 5px var(--ledc,#ff9a3d);
+  }
+  .p3c .door{
+    position:absolute; left:12%; right:12%; top:21%; bottom:14%; z-index:1; overflow:hidden;
+    background:linear-gradient(180deg,rgba(160,226,255,.32),rgba(96,182,230,.20));
+    border:1.5px solid #0b0e13;
+    box-shadow:inset 0 0 6px rgba(150,225,255,.45);
+    transition:box-shadow .3s ease, border-color .3s ease;
+  }
+  .p3c .door::after{
+    content:''; position:absolute; left:-12%; top:-14%; width:42%; height:132%; z-index:2;
+    background:linear-gradient(104deg,transparent 28%,rgba(255,255,255,.55) 50%,transparent 72%);
+    pointer-events:none;
+  }
+  .p3c .nozzle{
+    position:absolute; left:16%; top:11%; width:24%; height:10%; z-index:2;
+    background:#f2c94c; box-shadow:0 0 5px rgba(255,190,60,.95);
+    animation:nozzleSlide var(--noz,3s) ease-in-out infinite alternate;
+  }
+  @keyframes nozzleSlide{ from{ transform:translateX(0); } to{ transform:translateX(200%); } }
+  .p3c .raft{
+    position:absolute; left:9%; right:9%; bottom:9%; height:9%; z-index:2;
+    background:#767f8a; border-top:1px solid #0b0e13;
+  }
+  .p3c .part{
+    position:absolute; left:50%; bottom:18%; width:54%; height:calc(var(--fill,0) * 58%);
+    transform:translateX(-50%); z-index:1;
+    background:var(--pc,#ffb52e);
+    border:1px solid rgba(0,0,0,.45); border-bottom:none;
+    box-shadow:inset -3px 0 0 rgba(0,0,0,.22), inset 3px 0 0 rgba(255,255,255,.28);
+    transition:height .3s linear, opacity .2s linear;
+  }
+  .p3c .strip{
+    position:absolute; left:12%; right:12%; bottom:4%; height:6%; z-index:2;
+    background:var(--pc,#ffb52e); opacity:.85;
+  }
+  .p3c[data-state="done"] .led{ --ledc:#5dff8a; animation:ledPulse .9s ease-in-out infinite; }
+  .p3c[data-state="done"] .door{
+    border-color:#3ea86b; box-shadow:inset 0 0 11px rgba(93,255,138,.6), 0 0 8px rgba(93,255,138,.5);
+  }
+  .p3c[data-state="done"] .nozzle{ animation-play-state:paused; opacity:.35; }
+  .p3c.taken .part{ opacity:0; }
+  @keyframes ledPulse{ 0%,100%{ opacity:1; } 50%{ opacity:.35; } }
+
+  /* ── 출력물 통 ────────────────────────────────────────────── */
+  .part-bin{ position:absolute; left:3.2%; top:44.6%; width:8.6%; height:12.4%; z-index:5; }
+  .part-bin .bin-stack{ position:absolute; left:4%; right:4%; bottom:26%; height:66%; z-index:2; }
+  .part-bin .bin-part{
+    position:absolute; width:23%; height:26%;
+    background:var(--pc,#ffb52e); border:1px solid rgba(0,0,0,.45);
+    box-shadow:inset 2px 0 0 rgba(255,255,255,.3);
+  }
+  .part-bin .bin-body{
+    position:absolute; left:0; right:0; bottom:0; height:74%; z-index:1;
+    background:linear-gradient(180deg,#5fa2da 0%,#3474ad 58%,#22527f 100%);
+    border:2px solid #14303f; border-radius:3px 3px 7px 7px;
+    clip-path:polygon(3% 0,97% 0,100% 100%,0 100%);
+    box-shadow:inset 0 3px 0 rgba(255,255,255,.3), 0 3px 0 rgba(0,0,0,.28);
+  }
+  .part-bin .bin-rim{
+    position:absolute; left:-3%; right:-3%; top:20%; height:14%; z-index:3;
+    background:linear-gradient(180deg,#96cbf4,#5fa2da);
+    border:2px solid #14303f; border-radius:3px;
+    box-shadow:0 1px 0 rgba(0,0,0,.2);
+  }
+  .part-bin .bin-plate{
+    position:absolute; left:50%; bottom:9%; transform:translateX(-50%); z-index:4;
+    font-family:var(--font-pixel); font-size:clamp(5.5px,.62cqw,8px); color:#0d2233;
+    background:#eaf6ff; border:1.5px solid #14303f; padding:0 3px; white-space:nowrap;
+  }
+  .part-bin .bin-count{
+    position:absolute; right:-8%; top:-7%; z-index:4; min-width:36%; text-align:center;
+    font-family:var(--font-pixel); font-size:clamp(7px,.74cqw,9.5px); color:#3a1000;
+    background:linear-gradient(180deg,#fff6c9,#ffd24a); border:1.5px solid #6b2a00; border-radius:6px;
+    padding:0 2px; box-shadow:0 1px 0 rgba(0,0,0,.25);
+  }
+  .part-bin.is-drop{ animation:binBump .42s ease; }
+  @keyframes binBump{
+    0%{ transform:translateY(0) scaleY(1); }
+    30%{ transform:translateY(2px) scaleY(.93); }
+    62%{ transform:translateY(-1px) scaleY(1.03); }
+    100%{ transform:translateY(0) scaleY(1); }
+  }
+
+  /* ── '명규' 캐릭터 ───────────────────────────────────────── */
+  #agent-myeonggyu{
+    left:13.4%; top:57%;
+    transition:left var(--dur,.9s) steps(16), top var(--dur,.9s) steps(16);
+  }
+  .agent.my .sprite{ width:clamp(30px,4.6cqw,54px); }
+  .agent.my .body{ background:#7a3a12; }
+  .agent.my .body::before{ background:linear-gradient(180deg,#ffe6b8 0%,#ffbb6a 46%,#ef8f3c 100%); }
+  .agent.my .body::after{ background:rgba(255,255,255,.6); }
+  .agent.my .leaf-top{ background:#f0a13a; border-color:#8a4a12; }
+  .agent.my .badge.myeonggyu{ color:#a34a00; border-color:#7a3a12; }
+  .agent.my .nametag{ border-color:#c46a1e; }
+  .agent.my .nametag .led{ background:#ffd76a; box-shadow:0 0 6px #ffb52e; border-color:#6b4a00; }
+  .agent.my.is-walking .sprite{ animation-duration:.42s; }
+  .agent.my .hand-item{
+    position:absolute; right:-12%; top:50%; width:46%; height:24%; z-index:3;
+    background:var(--pc,#ffb52e); border:1.5px solid rgba(0,0,0,.55);
+    box-shadow:inset 2px 0 0 rgba(255,255,255,.35), 0 1px 2px rgba(0,0,0,.35);
+    opacity:0; transform:scale(.3) rotate(-14deg);
+    transition:opacity .18s ease, transform .18s ease;
+  }
+  .agent.my.holding .hand-item{ opacity:1; transform:scale(1) rotate(0deg); }
+
+  /* ── 모바일: 프린트팜을 뒤편 한 줄로 넓게 ─────────────────── */
+  @media (max-width:860px){
+    .window{ left:3%; top:1.4%; width:15.5%; height:6.6%; }
+    .poster{ display:none; }
+    .whiteboard{ left:26%; top:1.4%; width:24%; height:6.6%; }
+    .clock{ left:55.5%; top:1.4%; width:6.6%; }
+    .snackbar{ left:69%; top:9%; width:29%; height:6%; }
+    .law-banner{ left:17%; width:66%; top:9%; height:5%; font-size:7.4px; }
+    .plant{ left:78%; top:35.5%; width:9%; height:7.5%; }
+    .rug{ left:6%; top:34%; width:88%; height:62%; }
+    .table{ left:16%; top:72%; width:68%; height:15%; }
+    #desk-left{ left:3%; top:50%; width:26%; height:13%; }
+    #desk-right{ left:71%; top:50%; width:26%; height:13%; }
+    #agent-kiri[data-zone="desk"]{ left:33%; top:61%; }
+    #agent-wonhui[data-zone="desk"]{ left:67%; top:61%; }
+    #agent-kiri[data-zone="meeting"]{ left:35%; top:68%; }
+    #agent-wonhui[data-zone="meeting"]{ left:65%; top:68%; }
+
+    .printfarm{ left:1%; top:15.6%; width:98%; height:17%; }
+    .p3c{ bottom:22%; }
+    .part-bin{ left:4%; top:36.5%; width:15.5%; height:9.5%; }
+    .part-bin .bin-plate{ font-size:6px; }
+    #agent-myeonggyu{ left:14%; top:50%; }
+    .agent.my .sprite{ width:clamp(28px,8.6cqw,40px); }
+  }
+
+  @media (prefers-reduced-motion:reduce){
+    .p3c .nozzle, .p3c[data-state="done"] .led, .part-bin.is-drop{ animation:none; }
+    #agent-myeonggyu{ transition:none; }
+  }
 </style>
 </head>
 <body>
@@ -1176,7 +1377,7 @@
         <span class="card-sub">김크리(ㄱ) · 원희 비서(ㅍ) · 합격 기원 중</span>
       </div>
 
-      <div class="office-map" id="officeMap" role="img" aria-label="픽셀 오피스: 좌측 3D 작업실 데스크, 우측 워크스테이션 데스크, 중앙 합동 회의 테이블">
+      <div class="office-map" id="officeMap" role="img" aria-label="픽셀 오피스: 좌측 3D 작업실 데스크, 뒤편 왼쪽 뱀부랩 P3C 프린트팜 5대와 출력물 수거 통, 우측 워크스테이션 데스크, 중앙 합동 회의 테이블">
         <div class="floor"></div>
         <div class="wall"></div>
         <div class="celebration-rays" aria-hidden="true"></div>
@@ -1214,6 +1415,45 @@
         <div class="plant" aria-hidden="true">
           <span class="leaf lf1"></span><span class="leaf lf2"></span><span class="leaf lf3"></span>
           <span class="pot"></span>
+        </div>
+
+        <!-- 🖨️ 뱀부랩 P3C 프린트팜 5대 (뒤편 왼쪽 카운터) -->
+        <div class="printfarm" id="printfarm" aria-hidden="true">
+          <span class="farm-base">
+            <i class="fil-box f1"></i><i class="fil-box f2"></i><i class="fil-box f3"></i>
+            <span class="farm-sign">BAMBU <b>P3C 프린트팜</b></span>
+          </span>
+          <span class="farm-counter"></span>
+
+          <div class="p3c p1" data-state="print">
+            <span class="reel"></span>
+            <span class="cab"><span class="led"></span><span class="door"><span class="nozzle"></span><span class="part"></span><span class="raft"></span></span><span class="strip"></span></span>
+          </div>
+          <div class="p3c p2" data-state="print">
+            <span class="reel"></span>
+            <span class="cab"><span class="led"></span><span class="door"><span class="nozzle"></span><span class="part"></span><span class="raft"></span></span><span class="strip"></span></span>
+          </div>
+          <div class="p3c p3" data-state="print">
+            <span class="reel"></span>
+            <span class="cab"><span class="led"></span><span class="door"><span class="nozzle"></span><span class="part"></span><span class="raft"></span></span><span class="strip"></span></span>
+          </div>
+          <div class="p3c p4" data-state="print">
+            <span class="reel"></span>
+            <span class="cab"><span class="led"></span><span class="door"><span class="nozzle"></span><span class="part"></span><span class="raft"></span></span><span class="strip"></span></span>
+          </div>
+          <div class="p3c p5" data-state="print">
+            <span class="reel"></span>
+            <span class="cab"><span class="led"></span><span class="door"><span class="nozzle"></span><span class="part"></span><span class="raft"></span></span><span class="strip"></span></span>
+          </div>
+        </div>
+
+        <!-- 🧺 출력물 수거 통 -->
+        <div class="part-bin" id="partBin" aria-hidden="true">
+          <span class="bin-stack" id="binStack"></span>
+          <span class="bin-body"></span>
+          <span class="bin-rim"></span>
+          <span class="bin-plate">출력물 통</span>
+          <span class="bin-count" id="binCount">0</span>
         </div>
 
         <div class="rug" aria-hidden="true"></div>
@@ -1292,6 +1532,20 @@
             </div>
           </div>
           <div class="nametag wonhui"><span class="led" id="led-wonhui"></span>원희 비서</div>
+        </div>
+
+        <div class="agent my" id="agent-myeonggyu">
+          <div class="bubble" id="speech-myeonggyu">프린트팜 점검 중</div>
+          <div class="sprite">
+            <span class="leaf-top"></span>
+            <div class="body myeonggyu">
+              <span class="eye l"></span><span class="eye r"></span>
+              <span class="mouth"></span>
+              <span class="badge myeonggyu">명</span>
+            </div>
+            <span class="hand-item" id="hand-myeonggyu"></span>
+          </div>
+          <div class="nametag myeonggyu"><span class="led"></span>명규</div>
         </div>
       </div>
     </section>
@@ -1695,6 +1949,182 @@
           ticker.classList.remove("fade");
         }, 320);
       }, 4200);
+    }
+  })();
+</script>
+
+<script>
+  /* ── 🖨️ P3C 프린트팜: 출력 진행 · '명규' 실시간 수거 순환 ──
+     순수 프론트엔드 루프다. Firebase(/office/*) 데이터는 건드리지 않는다. */
+  (function () {
+    const map = document.getElementById("officeMap");
+    const farm = document.getElementById("printfarm");
+    const mg = document.getElementById("agent-myeonggyu");
+    const bubble = document.getElementById("speech-myeonggyu");
+    const hand = document.getElementById("hand-myeonggyu");
+    const bin = document.getElementById("partBin");
+    const stack = document.getElementById("binStack");
+    const countEl = document.getElementById("binCount");
+    if (!map || !farm || !mg || !bin || !stack) return;
+
+    const mq = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
+    const calm = !!(mq && mq.matches);
+    const PARTS = ["#ffb52e", "#ff5fd2", "#5ad2ff", "#7dff9b", "#b06bff", "#ff8a3d", "#ffe066", "#ff4d6d", "#4fe3ff"];
+    const els = Array.from(farm.querySelectorAll(".p3c"));
+    const machines = els.map((el, i) => ({
+      el,
+      prog: 0,
+      dur: 13000 + Math.random() * 15000,
+      color: PARTS[i % PARTS.length],
+      alt: i % 2 === 1,
+      done: false
+    }));
+
+    function paint(m) {
+      m.el.style.setProperty("--pc", m.color);
+      m.el.style.setProperty("--ledc", m.alt ? "#4fe3ff" : "#ff9a3d");
+    }
+    function setDone(m) {
+      m.done = true;
+      m.prog = 1;
+      m.el.style.setProperty("--fill", "1");
+      m.el.dataset.state = "done";
+      m.el.classList.remove("taken");
+    }
+    function setPrinting(m) {
+      m.done = false;
+      m.prog = 0;
+      m.color = PARTS[(Math.random() * PARTS.length) | 0];
+      paint(m);
+      m.el.style.setProperty("--fill", "0");
+      m.el.dataset.state = "print";
+      m.el.classList.remove("taken");
+      m.dur = 12000 + Math.random() * 16000;
+    }
+
+    machines.forEach((m, i) => {
+      paint(m);
+      const noz = m.el.querySelector(".nozzle");
+      if (noz) {
+        noz.style.setProperty("--noz", (2 + Math.random() * 2).toFixed(2) + "s");
+        noz.style.animationDelay = (-Math.random() * 3).toFixed(2) + "s";
+      }
+      // 첫 화면부터 출력 중/완료가 섞여 보이도록 진행도를 흩어 놓는다.
+      m.prog = i === 0 ? 1 : 0.1 + Math.random() * 0.55;
+      m.el.style.setProperty("--fill", m.prog.toFixed(3));
+      if (m.prog >= 1) setDone(m);
+    });
+
+    // ── 출력 진행 ──
+    let lastT = performance.now();
+    setInterval(() => {
+      if (calm) return;
+      const now = performance.now();
+      const dt = Math.min(600, now - lastT);
+      lastT = now;
+      machines.forEach(m => {
+        if (m.done) return;
+        m.prog = Math.min(1, m.prog + dt / m.dur);
+        m.el.style.setProperty("--fill", m.prog.toFixed(3));
+        if (m.prog >= 1) setDone(m);
+      });
+    }, 160);
+
+    // ── 명규 수거 루프 ──
+    const sleep = ms => new Promise(r => setTimeout(r, ms));
+    const cur = { x: 13.4, y: 57 };
+    let collected = 0;
+    let busy = false;
+
+    function box(el) {
+      const mr = map.getBoundingClientRect();
+      const r = el.getBoundingClientRect();
+      return {
+        x: (r.left + r.width / 2 - mr.left) / mr.width * 100,
+        y: (r.bottom - mr.top) / mr.height * 100,
+        w: r.width / mr.width * 100,
+        h: r.height / mr.height * 100
+      };
+    }
+    function say(text) {
+      if (bubble) bubble.textContent = text;
+    }
+    function walkTo(x, y) {
+      const mr = map.getBoundingClientRect();
+      const dist = Math.hypot((x - cur.x) / 100 * mr.width, (y - cur.y) / 100 * mr.height);
+      const dur = Math.max(430, Math.min(1600, dist * 8));
+      mg.style.setProperty("--dur", Math.round(dur) + "ms");
+      mg.style.left = x + "%";
+      mg.style.top = y + "%";
+      mg.classList.toggle("is-walking", dist > 5);
+      cur.x = x;
+      cur.y = y;
+      return sleep(dur + 60).then(() => mg.classList.remove("is-walking"));
+    }
+    function dropIn(color) {
+      const p = document.createElement("span");
+      p.className = "bin-part";
+      p.style.setProperty("--pc", color);
+      p.style.left = (4 + Math.random() * 56).toFixed(1) + "%";
+      p.style.bottom = (18 + Math.random() * 44).toFixed(1) + "%";
+      p.style.transform = "rotate(" + (Math.random() * 40 - 20).toFixed(0) + "deg)";
+      stack.appendChild(p);
+      const kids = stack.querySelectorAll(".bin-part");
+      if (kids.length > 12) kids[0].remove();
+      collected += 1;
+      countEl.textContent = collected;
+      bin.classList.remove("is-drop");
+      void bin.offsetWidth;
+      bin.classList.add("is-drop");
+    }
+
+    async function loop() {
+      if (busy) return;
+      busy = true;
+      try {
+        while (true) {
+          const target = machines.find(m => m.done);
+          if (!target) { await sleep(700); continue; }
+
+          const p = box(target.el);
+          const f = box(farm);
+          say("출력 완료!");
+          // 프린터 바로 앞 · 기계를 가리지 않게 살짝 옆에 선다
+          await walkTo(p.x + (p.x < 50 ? p.w * 0.82 : -p.w * 0.82), f.y + 1.2);
+          say("수거 중…");
+          await sleep(340);
+
+          target.el.classList.add("taken");
+          target.el.style.setProperty("--fill", "0");
+          if (hand) hand.style.setProperty("--pc", target.color);
+          mg.classList.add("holding");
+          await sleep(420);
+
+          const b = box(bin);
+          await walkTo(b.x + b.w * 0.8, b.y - 0.5);
+          say("통에 쏙!");
+          mg.classList.remove("holding");
+          dropIn(target.color);
+          setPrinting(target);
+          await sleep(780);
+        }
+      } finally {
+        busy = false;
+      }
+    }
+
+    if (calm) {
+      // 움직임을 줄이는 환경: 정적 배치만 유지
+      machines.forEach((m, i) => {
+        if (i === 1) setDone(m);
+        else m.el.style.setProperty("--fill", (0.3 + i * 0.12).toFixed(2));
+      });
+      say("출력물 수거 대기");
+      const b = box(bin);
+      mg.style.left = (b.x + b.w * 0.8) + "%";
+      mg.style.top = (b.y - 0.5) + "%";
+    } else {
+      setTimeout(loop, 600);
     }
   })();
 </script>
