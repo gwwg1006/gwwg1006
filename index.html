@@ -990,13 +990,13 @@
       0 0 26px rgba(240,185,58,.25);
   }
   .table .runner{
-    position:absolute; left:13%; right:13%; top:9%; height:44%; z-index:1;
+    position:absolute; left:16%; right:16%; top:11%; height:34%; z-index:1;
     background:linear-gradient(180deg,#6a2599,#3f1170);
     border-top:3px solid var(--gold-line); border-bottom:3px solid var(--gold-line);
     box-shadow:0 2px 0 rgba(0,0,0,.25), inset 0 0 12px rgba(255,215,120,.18);
   }
-  .table .gavel{ position:absolute; right:27%; top:23%; width:15%; height:5%; z-index:2; background:#8a5227; border:2px solid #3b2516; transform:rotate(-16deg); box-shadow:1px 1px 0 rgba(0,0,0,.3); }
-  .table .gavel::after{ content:''; position:absolute; left:-24%; top:-130%; width:34%; height:340%; background:linear-gradient(180deg,#c68b4a,#7c471d); border:2px solid #3b2516; }
+  .table .gavel{ position:absolute; left:6%; top:64%; width:15%; height:5%; z-index:2; background:#8a5227; border:2px solid #3b2516; transform:rotate(-14deg); box-shadow:1px 1px 0 rgba(0,0,0,.3); }
+  .table .gavel::after{ content:''; position:absolute; left:-6%; top:-110%; width:28%; height:320%; background:linear-gradient(180deg,#c68b4a,#7c471d); border:2px solid #3b2516; border-radius:1px; }
   .shelf .book.law{
     left:57%; height:52%; background:linear-gradient(180deg,#ffe07a,#d99a12);
     color:#5a2c00; font-family:var(--font-pixel); font-weight:700; font-size:clamp(6px,.62cqw,8px);
@@ -1012,28 +1012,44 @@
   }
   .poster{ overflow:visible; }
   .poster-crown{
-    position:absolute; left:50%; top:-15%; width:60%; height:17%; transform:translateX(-50%) rotate(-6deg);
-    background:linear-gradient(180deg,#fff4b8,#ffdd63 46%,#e8a51b);
-    clip-path:polygon(0 100%,0 32%,18% 60%,30% 0,50% 44%,70% 0,82% 60%,100% 32%,100% 100%);
+    position:absolute; left:50%; top:-19%; width:66%; height:22%; transform:translateX(-50%) rotate(-6deg);
     filter:drop-shadow(0 0 5px rgba(255,200,70,.95)) drop-shadow(1px 1px 0 rgba(0,0,0,.3));
+  }
+  .poster-crown::before{
+    content:''; position:absolute; left:4%; right:4%; top:0; height:74%;
+    background:linear-gradient(180deg,#fff8cf,#ffe066 45%,#f0a800);
+    clip-path:polygon(0 100%,0 24%,16% 58%,30% 0,50% 42%,70% 0,84% 58%,100% 24%,100% 100%);
+  }
+  .poster-crown::after{
+    content:''; position:absolute; left:0; right:0; bottom:0; height:36%;
+    background:linear-gradient(180deg,#ffe98f,#e8a51b);
+    border:1.5px solid #8a5a00; border-radius:1px;
   }
   .poster .poster-cap{ color:#8a1b1b; }
 
   /* 캐릭터 왕관 */
   .sprite .crown{
-    position:absolute; left:50%; top:-24%; width:74%; height:21%;
-    transform:translateX(-50%) rotate(-5deg); z-index:4; pointer-events:none;
-    background:linear-gradient(180deg,#fff8cf 0%,#ffe066 40%,#f0a800 100%);
-    clip-path:polygon(0 100%,0 32%,18% 60%,30% 0,50% 44%,70% 0,82% 60%,100% 32%,100% 100%);
-    filter:drop-shadow(0 0 4px rgba(255,200,70,.95)) drop-shadow(1px 2px 0 rgba(0,0,0,.28));
+    position:absolute; left:50%; top:-28%; width:80%; height:25%;
+    transform:translateX(-50%) rotate(-4deg); z-index:4; pointer-events:none;
     animation:crownBob 2.8s ease-in-out infinite;
+    filter:drop-shadow(0 0 4px rgba(255,200,70,.95)) drop-shadow(1px 2px 0 rgba(0,0,0,.28));
+  }
+  .sprite .crown::before{
+    content:''; position:absolute; left:5%; right:5%; top:0; height:74%;
+    background:linear-gradient(180deg,#fff8cf 0%,#ffe066 44%,#f0a800 100%);
+    clip-path:polygon(0 100%,0 24%,16% 58%,30% 0,50% 42%,70% 0,84% 58%,100% 24%,100% 100%);
   }
   .sprite .crown::after{
-    content:''; position:absolute; left:10%; right:10%; bottom:8%; height:24%;
-    background:linear-gradient(90deg,#ff4d6d 0 22%,#ffe066 22% 44%,#4dd2ff 44% 64%,#b06bff 64% 84%,#ff4d6d 84% 100%);
-    opacity:.95;
+    content:''; position:absolute; left:0; right:0; bottom:0; height:36%;
+    background:
+      radial-gradient(circle at 18% 46%, #ff4d6d 0 24%, transparent 28%),
+      radial-gradient(circle at 50% 46%, #5ad2ff 0 24%, transparent 28%),
+      radial-gradient(circle at 82% 46%, #b06bff 0 24%, transparent 28%),
+      linear-gradient(180deg,#fff0a8,#e8a51b);
+    border:1.5px solid #8a5a00; border-radius:2px;
+    box-shadow:0 1px 0 rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.55);
   }
-  @keyframes crownBob{ 0%,100%{ transform:translateX(-50%) rotate(-5deg) translateY(0); } 50%{ transform:translateX(-50%) rotate(-1deg) translateY(-2px); } }
+  @keyframes crownBob{ 0%,100%{ transform:translateX(-50%) rotate(-4deg) translateY(0); } 50%{ transform:translateX(-50%) rotate(0deg) translateY(-2px); } }
   .nametag{ box-shadow:2px 2px 0 rgba(0,0,0,.22), 0 0 10px rgba(255,200,80,.35); }
 
   /* ── 하단 카드: 가독성 유지한 채 금빛 포인트 ─────────────── */
