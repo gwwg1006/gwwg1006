@@ -846,8 +846,7 @@
     transition:opacity .35s ease;
   }
   .cheer-ticker.fade{ opacity:0; }
-  .hero-actions{ position:relative; z-index:3; display:flex; flex-direction:column; gap:8px; }
-  .pass-btn{
+  .hero-actions{ position:relative; z-index:3; display:flex; flex-direction:column; gap:8px; }  .pass-btn{
     font-family:var(--font-display); font-weight:400;
     font-size:clamp(12px,1.15vw,14px); letter-spacing:.01em; color:#3a1200;
     background:linear-gradient(180deg,#fff6c9 0%,#ffd24a 48%,#ffa800 100%);
@@ -1068,6 +1067,14 @@
     opacity:0; transition:opacity .25s ease, transform .4s cubic-bezier(.2,1.6,.4,1);
   }
   .pass-toast.show{ opacity:1; transform:translate(-50%,0) scale(1); }
+
+  /* ── 데스크톱 높이·비율 미세 조정 ───────────────────────── */
+  .hero{ padding:8px 18px 10px; }
+  .office-map{ height:clamp(340px,26vw,366px); }
+  @media (max-width:860px){ .office-map{ height:clamp(360px,104vw,440px); } }
+  .table .runner{ left:16%; right:16%; top:11%; height:38%; }
+  .table .gavel{ left:19%; right:auto; top:34%; width:11%; height:4%; }
+  .hero-seal{ width:clamp(20px,2.05vw,26px); opacity:.95; }
 
   /* ── 반응형 ─────────────────────────────────────────────── */
   @media (max-width:1020px){
