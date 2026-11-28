@@ -1253,13 +1253,13 @@
   .part-bin{ position:absolute; left:33.2%; top:40.9%; width:9.2%; height:14%; z-index:5; }
   .part-bin .bin-stack{ position:absolute; left:2%; right:2%; bottom:12%; height:86%; z-index:1; }
   .part-bin .bin-part{
-    position:absolute; width:28%; height:19%; border-radius:1px;
+    position:absolute; width:30%; height:24%; border-radius:1px;
     background:var(--pc,#ffb52e); border:1px solid rgba(0,0,0,.45);
     box-shadow:inset 2px 0 0 rgba(255,255,255,.34), 0 1px 1px rgba(0,0,0,.25);
   }
   .part-bin .bin-body{
     position:absolute; left:0; right:0; bottom:0; height:70%; z-index:2;
-    background:linear-gradient(180deg, rgba(128,186,228,.5) 0%, rgba(74,142,196,.7) 42%, rgba(32,78,122,.86) 100%);
+    background:linear-gradient(180deg, rgba(120,180,225,.38) 0%, rgba(74,142,196,.6) 46%, rgba(32,78,122,.82) 100%);
     border:2px solid #14303f; border-radius:3px 3px 8px 8px;
     clip-path:polygon(4% 0,96% 0,100% 100%,0 100%);
     box-shadow:inset 0 3px 0 rgba(255,255,255,.4), 0 3px 0 rgba(0,0,0,.28);
@@ -2062,9 +2062,9 @@
       return sleep(dur + 60).then(() => mg.classList.remove("is-walking"));
     }
     const BIN_SLOTS = [
-      { l: 2, b: 12, r: -8 }, { l: 34, b: 12, r: 5 }, { l: 64, b: 13, r: -4 },
-      { l: 16, b: 32, r: 6 }, { l: 48, b: 31, r: -7 }, { l: 72, b: 33, r: 3 },
-      { l: 26, b: 52, r: -5 }, { l: 54, b: 53, r: 8 }, { l: 38, b: 72, r: -3 }
+      { l: 2, b: 46, r: -8 }, { l: 34, b: 46, r: 5 }, { l: 64, b: 47, r: -4 },
+      { l: 15, b: 60, r: 6 }, { l: 47, b: 59, r: -7 }, { l: 72, b: 61, r: 3 },
+      { l: 26, b: 74, r: -5 }, { l: 56, b: 75, r: 8 }, { l: 40, b: 86, r: -3 }
     ];
     let pile = [];
     function dropIn(color) {
