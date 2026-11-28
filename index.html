@@ -1276,7 +1276,7 @@
     background:#eaf6ff; border:1.5px solid #14303f; padding:0 3px; white-space:nowrap;
   }
   .part-bin .bin-count{
-    position:absolute; right:-8%; top:-7%; z-index:6; min-width:36%; text-align:center;
+    position:absolute; left:-10%; top:-12%; z-index:6; min-width:36%; text-align:center;
     font-family:var(--font-pixel); font-size:clamp(7px,.74cqw,9.5px); color:#3a1000;
     background:linear-gradient(180deg,#fff6c9,#ffd24a); border:1.5px solid #6b2a00; border-radius:6px;
     padding:0 2px; box-shadow:0 1px 0 rgba(0,0,0,.25);
@@ -2318,8 +2318,8 @@
           await sleep(420);
 
           const b = box(bin);
-          // 통 왼쪽에 선다 — 오른쪽 위의 누적 배지를 가리지 않는다
-          await walkTo(b.x + b.w * 0.18, b.y - 0.5);
+          // 누적 배지는 통 왼쪽 위에 있으니, 명규는 통 오른쪽에 선다
+          await walkTo(b.x + b.w * 0.82, b.y - 0.5);
           say("통에 쏙!");
           mg.classList.remove("holding");
           pushPart(target.color);
@@ -2379,7 +2379,7 @@
           else { m.prog = 0.3 + i * 0.12; m.el.style.setProperty("--fill", m.prog.toFixed(2)); }
         });
         const b = box(bin);
-        mg.style.left = (b.x + b.w * 0.18) + "%";
+        mg.style.left = (b.x + b.w * 0.82) + "%";
         mg.style.top = (b.y - 0.5) + "%";
         // 움직이는 수거는 없지만 누적 개수는 DB를 따라간다
         setInterval(async () => {
