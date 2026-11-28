@@ -9,6 +9,7 @@
 </style>
 </head>
 <body>
-  <iframe src="./index.html" title="mobile preview"></iframe>
+  <iframe id="f" title="mobile preview"></iframe>
+  <script>document.getElementById("f").src = "./index.html?t=" + Date.now();</script>
 </body>
 </html>
