@@ -1276,11 +1276,14 @@
     background:#eaf6ff; border:1.5px solid #14303f; padding:0 3px; white-space:nowrap;
   }
   .part-bin .bin-count{
-    position:absolute; right:-8%; top:-7%; z-index:4; min-width:36%; text-align:center;
+    position:absolute; right:-8%; top:-7%; z-index:6; min-width:36%; text-align:center;
     font-family:var(--font-pixel); font-size:clamp(7px,.74cqw,9.5px); color:#3a1000;
     background:linear-gradient(180deg,#fff6c9,#ffd24a); border:1.5px solid #6b2a00; border-radius:6px;
     padding:0 2px; box-shadow:0 1px 0 rgba(0,0,0,.25);
+    white-space:nowrap; line-height:1.3; letter-spacing:0;
   }
+  /* 네 자리부터는 배지가 좁아지므로 살짝 줄여 통 옆에 붙여 둔다 */
+  .part-bin .bin-count.is-wide{ font-size:clamp(6px,.6cqw,8px); letter-spacing:-.03em; }
   .part-bin.is-drop{ animation:binBump .42s ease; }
   @keyframes binBump{
     0%{ transform:translateY(0) scaleY(1); }
@@ -1453,7 +1456,7 @@
           <span class="bin-body"></span>
           <span class="bin-rim"></span>
           <span class="bin-plate">출력물 통</span>
-          <span class="bin-count" id="binCount">0</span>
+          <span class="bin-count" id="binCount" title="누적 출력물">…</span>
         </div>
 
         <div class="rug" aria-hidden="true"></div>
@@ -1601,10 +1604,28 @@
   const msgInput = document.getElementById("msgInput");
   const senderSelect = document.getElementById("senderSelect");
 
+  /* 이 브라우저에만 남겨 둘 것들 — 새로고침·재방문에 풀리지 않게 한다 */
+  function remember(key, value) {
+    try { localStorage.setItem("office." + key, value); } catch (e) {}
+  }
+  function recall(key) {
+    try { return localStorage.getItem("office." + key) || ""; } catch (e) { return ""; }
+  }
+  const savedSender = recall("sender");
+  if (savedSender && Array.from(senderSelect.options).some(o => o.value === savedSender)) {
+    senderSelect.value = savedSender;
+  }
+  senderSelect.addEventListener("change", () => remember("sender", senderSelect.value));
+
+  // 쓰다 만 메시지도 그대로 둔다
+  msgInput.value = recall("draft");
+  msgInput.addEventListener("input", () => remember("draft", msgInput.value));
+
   function addMention(tag) {
     if (!msgInput.value.includes(tag.trim())) {
       msgInput.value = tag + msgInput.value;
     }
+    remember("draft", msgInput.value);
     msgInput.focus();
   }
 
@@ -1758,6 +1779,7 @@
     const text = msgInput.value.trim();
     if (!text) return;
     msgInput.value = "";
+    remember("draft", "");
     await fetch(`${DB_URL}/messages.json`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -1955,7 +1977,8 @@
 
 <script>
   /* ── 🖨️ P3C 프린트팜: 출력 진행 · '명규' 실시간 수거 순환 ──
-     순수 프론트엔드 루프다. Firebase(/office/*) 데이터는 건드리지 않는다. */
+     누적 개수 · 통 색상 · 프린터 상태를 Firebase /office/printfarm 에 영구 저장한다.
+     여러 탭이 열려 있어도 임차(lease)를 잡은 한 탭만 수거·가산하고, 나머지 탭은 DB를 따라 그린다. */
   (function () {
     const map = document.getElementById("officeMap");
     const farm = document.getElementById("printfarm");
@@ -1965,11 +1988,25 @@
     const bin = document.getElementById("partBin");
     const stack = document.getElementById("binStack");
     const countEl = document.getElementById("binCount");
-    if (!map || !farm || !mg || !bin || !stack) return;
+    if (!map || !farm || !mg || !bin || !stack || !countEl) return;
+
+    /* ── 저장 설정 ─────────────────────────────────────────── */
+    const FARM_URL = DB_URL + "/printfarm.json";
+    const TAB_ID = "t" + Math.random().toString(36).slice(2, 7) + "-" + Date.now().toString(36);
+    const LEASE_MS = 15000;              // 수거 담당(리더) 임차 유효 시간
+    const TICK_MS = 3000;                // DB 따라가기 · 임차 확인 주기
+    const OFFLINE_MS_PER_PART = 20000;   // 닫혀 있던 동안 5대가 만드는 출력물 환산(보수적)
+    const OFFLINE_MAX_PARTS = 600;       // 한 번에 되살리는 최대 누적
+    const OFFLINE_MAX_MS = 1000 * 60 * 60 * 24 * 30;
 
     const mq = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
     const calm = !!(mq && mq.matches);
     const PARTS = ["#ffb52e", "#ff5fd2", "#5ad2ff", "#7dff9b", "#b06bff", "#ff8a3d", "#ffe066", "#ff4d6d", "#4fe3ff"];
+    const BIN_SLOTS = [
+      { l: 2, b: 46, r: -8 }, { l: 34, b: 46, r: 5 }, { l: 64, b: 47, r: -4 },
+      { l: 15, b: 60, r: 6 }, { l: 47, b: 59, r: -7 }, { l: 72, b: 61, r: 3 },
+      { l: 26, b: 74, r: -5 }, { l: 56, b: 75, r: 8 }, { l: 40, b: 86, r: -3 }
+    ];
     const els = Array.from(farm.querySelectorAll(".p3c"));
     const machines = els.map((el, i) => ({
       el,
@@ -1977,9 +2014,23 @@
       dur: 13000 + Math.random() * 15000,
       color: PARTS[i % PARTS.length],
       alt: i % 2 === 1,
-      done: false
+      done: false,
+      doneAt: 0
     }));
 
+    let count = 0;            // DB에 저장된 누적 출력물 수
+    let slots = [];           // 통에 쌓인 최근 출력물 색상(최대 9칸)
+    let lastStamp = 0;        // 마지막으로 확인한 DB 갱신 시각
+    let isLeader = false;     // 이 탭이 수거·가산을 맡았는지
+    let accruedOnce = false;  // 닫혀 있던 동안의 누적을 이미 되살렸는지
+    let dirty = false;        // 아직 DB에 못 쓴 변경이 있는지
+    let saving = false;
+    let tickN = 0;
+    let busy = false;
+
+    const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+    /* ── 프린터 그리기 ─────────────────────────────────────── */
     function paint(m) {
       m.el.style.setProperty("--pc", m.color);
       m.el.style.setProperty("--ledc", m.alt ? "#4fe3ff" : "#ff9a3d");
@@ -1987,6 +2038,7 @@
     function setDone(m) {
       m.done = true;
       m.prog = 1;
+      m.doneAt = Date.now();
       m.el.style.setProperty("--fill", "1");
       m.el.dataset.state = "done";
       m.el.classList.remove("taken");
@@ -1994,6 +2046,7 @@
     function setPrinting(m) {
       m.done = false;
       m.prog = 0;
+      m.doneAt = 0;
       m.color = PARTS[(Math.random() * PARTS.length) | 0];
       paint(m);
       m.el.style.setProperty("--fill", "0");
@@ -2001,40 +2054,220 @@
       m.el.classList.remove("taken");
       m.dur = 12000 + Math.random() * 16000;
     }
+    function scatterPrinters() {
+      machines.forEach((m, i) => {
+        setPrinting(m);
+        m.prog = i === 0 ? 1 : 0.1 + Math.random() * 0.55;
+        m.el.style.setProperty("--fill", m.prog.toFixed(3));
+        if (m.prog >= 1) setDone(m);
+      });
+    }
 
-    machines.forEach((m, i) => {
-      paint(m);
-      const noz = m.el.querySelector(".nozzle");
-      if (noz) {
-        noz.style.setProperty("--noz", (2 + Math.random() * 2).toFixed(2) + "s");
-        noz.style.animationDelay = (-Math.random() * 3).toFixed(2) + "s";
+    /* ── 통 · 숫자 배지 ────────────────────────────────────── */
+    function renderCount() {
+      const n = Number(count) || 0;
+      countEl.textContent = n.toLocaleString("ko-KR");
+      countEl.title = "누적 출력물 " + n.toLocaleString("ko-KR") + "개";
+      countEl.classList.toggle("is-wide", n >= 1000);
+    }
+    function renderStack() {
+      stack.textContent = "";
+      const shown = slots.slice(-BIN_SLOTS.length);
+      shown.forEach((c, i) => {
+        const s = BIN_SLOTS[i];
+        if (!s) return;
+        const p = document.createElement("span");
+        p.className = "bin-part";
+        p.style.setProperty("--pc", c);
+        p.style.left = s.l + "%";
+        p.style.bottom = s.b + "%";
+        p.style.transform = "rotate(" + s.r + "deg)";
+        stack.appendChild(p);
+      });
+    }
+    function bumpBin() {
+      bin.classList.remove("is-drop");
+      void bin.offsetWidth;
+      bin.classList.add("is-drop");
+    }
+    function pushPart(color) {
+      slots.push(color);
+      if (slots.length > BIN_SLOTS.length) slots = slots.slice(-BIN_SLOTS.length);
+      count += 1;
+      renderCount();
+      renderStack();
+      bumpBin();
+    }
+
+    /* ── Firebase 읽기 · 쓰기 ──────────────────────────────── */
+    async function readFarm() {
+      const res = await fetch(FARM_URL, { cache: "no-store" });
+      if (!res.ok) throw new Error("farm read " + res.status);
+      return (await res.json()) || {};
+    }
+    async function writeFarm(fields) {
+      const res = await fetch(FARM_URL, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(fields)
+      });
+      if (!res.ok) throw new Error("farm write " + res.status);
+      return true;
+    }
+    function asArray(v) {
+      if (Array.isArray(v)) return v;
+      if (v && typeof v === "object") {
+        return Object.keys(v).filter(k => /^\d+$/.test(k)).sort((a, b) => a - b).map(k => v[k]);
       }
-      // 첫 화면부터 출력 중/완료가 섞여 보이도록 진행도를 흩어 놓는다.
-      m.prog = i === 0 ? 1 : 0.1 + Math.random() * 0.55;
-      m.el.style.setProperty("--fill", m.prog.toFixed(3));
-      if (m.prog >= 1) setDone(m);
-    });
+      return [];
+    }
 
-    // ── 출력 진행 ──
+    /* ── DB 상태를 화면으로 ────────────────────────────────── */
+    function adoptCount(data) {
+      const c = Number(data && data.count);
+      if (Number.isFinite(c) && c >= 0 && Math.floor(c) !== count) {
+        count = Math.floor(c);
+        renderCount();
+      }
+      const remoteSlots = asArray(data && data.slots).filter(x => typeof x === "string");
+      const nextSlots = remoteSlots.slice(-BIN_SLOTS.length);
+      if (nextSlots.length && nextSlots.join(",") !== slots.join(",")) {
+        slots = nextSlots;
+        renderStack();
+      }
+      const st = Number(data && data.lastUpdatedAt);
+      if (Number.isFinite(st) && st > lastStamp) lastStamp = st;
+    }
+
+    function restorePrinters(saved) {
+      const list = asArray(saved);
+      if (list.length !== machines.length) { scatterPrinters(); return; }
+      machines.forEach((m, i) => {
+        const s = list[i] || {};
+        if (typeof s.color === "string") m.color = s.color;
+        const prog = Math.max(0, Math.min(1, Number(s.prog) || 0));
+        m.done = !!s.done || prog >= 1;
+        m.prog = m.done ? 1 : prog;
+        paint(m);
+        m.el.style.setProperty("--fill", m.prog.toFixed(3));
+        m.el.dataset.state = m.done ? "done" : "print";
+        m.doneAt = m.done ? Date.now() : 0;
+      });
+    }
+
+    /* ── 리더 임차 ─────────────────────────────────────────── */
+    function leaseAlive(lease) {
+      if (!lease || typeof lease !== "object") return false;
+      const ts = Number(lease.ts) || 0;
+      return !!lease.id && lease.id !== TAB_ID && (Date.now() - ts) < LEASE_MS;
+    }
+
+    async function claimLeader(seen) {
+      if (leaseAlive(seen && seen.leader)) return false;
+      await writeFarm({ leader: { id: TAB_ID, ts: Date.now() } });
+      await sleep(300);                       // 경합이 있으면 늦게 쓴 탭이 이긴다
+      const check = await readFarm();
+      const l = (check && check.leader) || {};
+      if (l.id && l.id !== TAB_ID) return false;
+      becomeLeader(check);
+      return true;
+    }
+
+    function becomeLeader(data) {
+      if (isLeader) return;
+      isLeader = true;
+      adoptCount(data);
+      if (!accruedOnce) {
+        accruedOnce = true;
+        accrueOffline();
+      }
+      say(calm ? "출력물 수거 대기" : "출력물 수거 시작");
+      saveFarm();
+      if (!calm) collecting();
+    }
+
+    function stepDown(data) {
+      isLeader = false;
+      adoptCount(data);
+      say("출력물 수거 대기");
+    }
+
+    async function renewLease() {
+      try {
+        const data = await readFarm();
+        const l = (data && data.leader) || {};
+        if (l.id && l.id !== TAB_ID) { stepDown(data); return; }
+        await writeFarm({ leader: { id: TAB_ID, ts: Date.now() } });
+      } catch (e) { /* 네트워크 실패는 다음 주기에 다시 */ }
+    }
+
+    /* ── 닫혀 있던 동안의 출력물 되살리기 ──────────────────── */
+    function accrueOffline() {
+      if (!lastStamp) return;
+      const elapsed = Math.min(OFFLINE_MAX_MS, Math.max(0, Date.now() - lastStamp));
+      const gained = Math.min(OFFLINE_MAX_PARTS, Math.floor(elapsed / OFFLINE_MS_PER_PART));
+      if (gained < 1) return;
+      for (let i = 0; i < Math.min(gained, BIN_SLOTS.length); i++) {
+        slots.push(PARTS[(Math.random() * PARTS.length) | 0]);
+      }
+      slots = slots.slice(-BIN_SLOTS.length);
+      count += gained;
+      renderCount();
+      renderStack();
+      bumpBin();
+      say("자리 비운 사이 " + gained + "개 적립!");
+    }
+
+    /* ── DB 저장(순차 · 마지막 상태가 남도록) ──────────────── */
+    async function saveFarm() {
+      if (!isLeader) return;
+      dirty = true;
+      if (saving) return;
+      saving = true;
+      try {
+        while (dirty && isLeader) {
+          dirty = false;
+          await writeFarm({
+            count: count,
+            slots: slots.slice(-BIN_SLOTS.length),
+            printers: machines.map(m => ({
+              prog: m.done ? 1 : Number(m.prog.toFixed(3)),
+              color: m.color,
+              done: !!m.done
+            })),
+            lastUpdatedAt: { ".sv": "timestamp" },
+            updatedBy: TAB_ID
+          });
+          lastStamp = Date.now();
+        }
+      } catch (e) {
+        dirty = true; // 다음 주기에 다시 시도
+      } finally {
+        saving = false;
+      }
+    }
+
+    /* ── 출력 진행 ─────────────────────────────────────────── */
     let lastT = performance.now();
     setInterval(() => {
-      if (calm) return;
       const now = performance.now();
       const dt = Math.min(600, now - lastT);
       lastT = now;
+      if (calm) return;
       machines.forEach(m => {
-        if (m.done) return;
+        if (m.done) {
+          // 구경만 하는 탭은 리더를 기다리지 않고 스스로 다음 출력을 시작한다
+          if (!isLeader && Date.now() - (m.doneAt || 0) > 2600) setPrinting(m);
+          return;
+        }
         m.prog = Math.min(1, m.prog + dt / m.dur);
         m.el.style.setProperty("--fill", m.prog.toFixed(3));
         if (m.prog >= 1) setDone(m);
       });
     }, 160);
 
-    // ── 명규 수거 루프 ──
-    const sleep = ms => new Promise(r => setTimeout(r, ms));
+    /* ── 명규 수거 루프 (리더 탭만) ────────────────────────── */
     const cur = { x: 13.4, y: 57 };
-    let collected = 0;
-    let busy = false;
 
     function box(el) {
       const mr = map.getBoundingClientRect();
@@ -2061,38 +2294,12 @@
       cur.y = y;
       return sleep(dur + 60).then(() => mg.classList.remove("is-walking"));
     }
-    const BIN_SLOTS = [
-      { l: 2, b: 46, r: -8 }, { l: 34, b: 46, r: 5 }, { l: 64, b: 47, r: -4 },
-      { l: 15, b: 60, r: 6 }, { l: 47, b: 59, r: -7 }, { l: 72, b: 61, r: 3 },
-      { l: 26, b: 74, r: -5 }, { l: 56, b: 75, r: 8 }, { l: 40, b: 86, r: -3 }
-    ];
-    let pile = [];
-    function dropIn(color) {
-      pile.push(color);
-      if (pile.length > BIN_SLOTS.length) pile.shift();
-      stack.textContent = "";
-      pile.forEach((c, i) => {
-        const s = BIN_SLOTS[i];
-        const p = document.createElement("span");
-        p.className = "bin-part";
-        p.style.setProperty("--pc", c);
-        p.style.left = s.l + "%";
-        p.style.bottom = s.b + "%";
-        p.style.transform = "rotate(" + s.r + "deg)";
-        stack.appendChild(p);
-      });
-      collected += 1;
-      countEl.textContent = collected;
-      bin.classList.remove("is-drop");
-      void bin.offsetWidth;
-      bin.classList.add("is-drop");
-    }
 
-    async function loop() {
+    async function collecting() {
       if (busy) return;
       busy = true;
       try {
-        while (true) {
+        while (isLeader) {
           const target = machines.find(m => m.done);
           if (!target) { await sleep(700); continue; }
 
@@ -2114,28 +2321,82 @@
           await walkTo(b.x + b.w * 0.8, b.y - 0.5);
           say("통에 쏙!");
           mg.classList.remove("holding");
-          dropIn(target.color);
+          pushPart(target.color);
+          await saveFarm();          // ← 통에 넣은 즉시 DB에 누적
           setPrinting(target);
-          await sleep(780);
+          await sleep(520);
         }
       } finally {
         busy = false;
       }
     }
 
-    if (calm) {
-      // 움직임을 줄이는 환경: 정적 배치만 유지
-      machines.forEach((m, i) => {
-        if (i === 1) setDone(m);
-        else m.el.style.setProperty("--fill", (0.3 + i * 0.12).toFixed(2));
-      });
-      say("출력물 수거 대기");
-      const b = box(bin);
-      mg.style.left = (b.x + b.w * 0.8) + "%";
-      mg.style.top = (b.y - 0.5) + "%";
-    } else {
-      setTimeout(loop, 600);
+    /* ── 주기 점검: 따라가기 / 임차 확인 ──────────────────── */
+    async function tick() {
+      tickN += 1;
+      if (isLeader) {
+        if (tickN % 2 === 0) await renewLease();
+        if (dirty && !saving) await saveFarm();
+        return;
+      }
+      try {
+        const data = await readFarm();
+        adoptCount(data);
+        if (!leaseAlive(data.leader)) {
+          await claimLeader(data);
+        } else if (!busy) {
+          say("출력물 수거 대기");
+        }
+      } catch (e) { /* 연결 재시도 */ }
     }
+
+    /* ── 시작 ─────────────────────────────────────────────── */
+    async function boot() {
+      machines.forEach(m => {
+        paint(m);
+        const noz = m.el.querySelector(".nozzle");
+        if (noz) {
+          noz.style.setProperty("--noz", (2 + Math.random() * 2).toFixed(2) + "s");
+          noz.style.animationDelay = (-Math.random() * 3).toFixed(2) + "s";
+        }
+      });
+
+      let data = {};
+      try { data = await readFarm(); } catch (e) { /* 오프라인이면 0부터 */ }
+
+      adoptCount(data);                                  // 누적 개수 · 통 색상 이어받기
+      const elapsed = Math.max(0, Date.now() - (Number(data.lastUpdatedAt) || 0));
+      if (elapsed > 120000) scatterPrinters();            // 오래 비웠으면 프린터는 새로 흩뿌린다
+      else restorePrinters(data.printers);                // 프린터 진행률 · 상태 이어받기
+      renderCount();
+      renderStack();
+
+      if (calm) {
+        // 움직임을 줄이는 환경: 정적 배치만 유지
+        machines.forEach((m, i) => {
+          if (i === 1) setDone(m);
+          else { m.prog = 0.3 + i * 0.12; m.el.style.setProperty("--fill", m.prog.toFixed(2)); }
+        });
+        const b = box(bin);
+        mg.style.left = (b.x + b.w * 0.8) + "%";
+        mg.style.top = (b.y - 0.5) + "%";
+        // 움직이는 수거는 없지만 누적 개수는 DB를 따라간다
+        setInterval(async () => {
+          try { adoptCount(await readFarm()); } catch (e) {}
+        }, TICK_MS);
+        return;
+      }
+
+      try {
+        if (!leaseAlive(data.leader)) await claimLeader(data);
+        else say("출력물 수거 대기");
+      } catch (e) {
+        say("출력물 수거 대기");
+      }
+      setInterval(tick, TICK_MS);
+    }
+
+    boot();
   })();
 </script>
 </body>
